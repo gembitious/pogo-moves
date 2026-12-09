@@ -1,34 +1,15 @@
 ---
-import { getDictionary, localePath, type Locale } from '@/lib/i18n'
+import { getDictionary, isLocale, localePath, DEFAULT_LOCALE } from '@/lib/i18n'
+import { PAGES, pageOf } from '@/lib/pages'
 
 interface Props {
   locale: string
 }
 
-const { locale } = Astro.props
+const locale = isLocale(Astro.props.locale) ? Astro.props.locale : DEFAULT_LOCALE
 const dict = getDictionary(locale)
 const path = Astro.url.pathname
-
-const current = path.endsWith('/pokemon')
-  ? 'pokemon'
-  : path.endsWith('/fast')
-    ? 'fast'
-    : path.endsWith('/type')
-      ? 'type'
-      : path.endsWith('/move')
-        ? 'move'
-        : path.endsWith('/team')
-          ? 'team'
-          : 'charged'
-
-const items = [
-  { key: 'fast', href: `/${locale}/fast`, label: dict.nav.fast },
-  { key: 'charged', href: `/${locale}`, label: dict.nav.charged },
-  { key: 'move', href: `/${locale}/move`, label: dict.nav.move },
-  { key: 'pokemon', href: `/${locale}/pokemon`, label: dict.nav.pokemon },
-  { key: 'team', href: `/${locale}/team`, label: dict.nav.team },
-  { key: 'type', href: `/${locale}/type`, label: dict.nav.type },
-]
+const current = pageOf(path)
 ---
 
 <header class="nav">
@@ -37,17 +18,17 @@ const items = [
   </a>
   <nav class="nav-links scroll-hidden">
     {
-      items.map((item) => (
-        <a class={`nav-link${current === item.key ? ' active' : ''}`} href={item.href}>
-          {item.label}
+      PAGES.map((page) => (
+        <a class={`nav-link${current === page.key ? ' active' : ''}`} href={`/${locale}${page.path}`} aria-current={current === page.key ? 'page' : undefined}>
+          {dict.nav[page.key]}
         </a>
       ))
     }
     <div class="lang">
-      <a href={localePath(path, 'ko' as Locale)} aria-label="한국어">
+      <a href={localePath(path, 'ko')} aria-label="한국어">
         <img src="/country/kr.svg" alt="한국어" width="24" height="16" />
       </a>
-      <a href={localePath(path, 'en' as Locale)} aria-label="English">
+      <a href={localePath(path, 'en')} aria-label="English">
         <img src="/country/en.svg" alt="English" width="24" height="16" />
       </a>
     </div>

@@ -90,3 +90,14 @@ test.describe('type chart', () => {
     await expect(page.locator('.type-readout')).toContainText('×1.6')
   })
 })
+
+test.describe('navigation', () => {
+  test('marks the current page (built pages are served with a trailing slash)', async ({ page }) => {
+    await page.goto('/ko/fast')
+    await expect(page.locator('.nav-link.active')).toHaveText('노말 기술')
+    await page.goto('/ko/pokemon?p=swampert')
+    await expect(page.locator('.nav-link.active')).toHaveText('포켓몬')
+    await page.goto('/en')
+    await expect(page.locator('.nav-link.active')).toHaveText('Charged Move')
+  })
+})
