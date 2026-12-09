@@ -6,6 +6,7 @@ import type { PokemonEntry } from '@/lib/pokemonIndex'
 import type { League, Rankings } from '@/lib/rankings'
 import type { ChargedMove, FastMove } from '@/lib/formulas'
 import { leagueBuild } from '@/lib/ivRank'
+import { chargedById, fastById } from '@/lib/moves'
 import { breakpointAtk, pvpDamage, SHADOW_ATK, SHADOW_DEF } from '@/lib/damage'
 import { typeMultiplier } from '@/lib/typeEffectiveness'
 import { MoveRow } from './MoveRow'
@@ -18,8 +19,6 @@ interface Props {
   b: PokemonEntry
   league: League
   ranks: Rankings | null
-  fastById: Map<string, FastMove>
-  chargedById: Map<string, ChargedMove>
   locale: Locale
   dict: Dictionary
   onClose: () => void
@@ -28,7 +27,7 @@ interface Props {
 
 // Side-by-side comparison of two Pokémon: types, league score, stats (mirrored
 // bars meeting at the centre label), and full movesets with the ★ recommended set.
-export function PokemonCompare({ a, b, league, ranks, fastById, chargedById, locale, dict, onClose, onFocusMon }: Props) {
+export function PokemonCompare({ a, b, league, ranks, locale, dict, onClose, onFocusMon }: Props) {
   // Scale the bars to the pair's own peak stat so the head-to-head fills the width
   // (the single-mon view uses the whole-roster max, which would shrink these).
   const pairMax = Math.max(a.atk, a.def, a.hp, b.atk, b.def, b.hp) || 1

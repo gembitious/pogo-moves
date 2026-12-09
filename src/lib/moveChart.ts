@@ -1,8 +1,8 @@
 // Pure move → chart-point mapping, shared by the scatter and the list view.
-import { chargedDpe, chargedPveDps, fastPvpDpt, fastPvpEpt, type ChargedMove, type FastMove } from './formulas'
+import { chargedDpe, chargedPveDps, fastPvpDpt, fastPvpEpt } from './formulas'
 import { localName, type Dictionary, type Locale } from './i18n'
 import { statLines, type MoveRef } from './moveStats'
-import type { MoveCategory, MoveMode, PokemonType } from './types'
+import type { MoveMode, PokemonType } from './types'
 
 export interface Point {
   id: string
@@ -29,19 +29,13 @@ function coords(ref: MoveRef, mode: MoveMode): { power: number; x: number; y: nu
   return p && { power: p.power, x: chargedPveDps(p), y: chargedDpe(p) }
 }
 
-export function buildPoints(
-  category: MoveCategory,
-  mode: MoveMode,
-  moves: FastMove[] | ChargedMove[],
-  dict: Dictionary,
-  locale: Locale,
-): Point[] {
+// Chart points for the moves that have stats in `mode` (the rest are left out).
+export function buildPoints(refs: MoveRef[], mode: MoveMode, dict: Dictionary, locale: Locale): Point[] {
   const points: Point[] = []
-  for (const move of moves) {
-    const ref = { category, move } as MoveRef // `category` says which of the two lists this is
+  for (const ref of refs) {
     const at = coords(ref, mode)
     const lines = at && statLines(ref, mode, dict)
-    if (at && lines) points.push({ id: move.id, label: localName(locale, move), type: move.type, ...at, lines })
+    if (at && lines) points.push({ id: ref.move.id, label: localName(locale, ref.move), type: ref.move.type, ...at, lines })
   }
   return points
 }

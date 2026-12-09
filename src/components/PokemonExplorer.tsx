@@ -6,6 +6,7 @@ import { localName, type Dictionary, type Locale } from '@/lib/i18n'
 import { resolveSpecies, type PokemonEntry } from '@/lib/pokemonIndex'
 import { readCompareId, readSelectedId, writeCompareId, writeSelectedId } from '@/lib/urlState'
 import { moveCount, moveCountTurns, type ChargedMove, type FastMove } from '@/lib/formulas'
+import { chargedById, fastById } from '@/lib/moves'
 import { usePokemonIndex } from '@/hooks/usePokemonIndex'
 import { useLeague } from '@/hooks/useLeague'
 import { PokeSprite } from './PokeSprite'
@@ -21,11 +22,9 @@ import { TypeIcon } from './TypeIcon'
 interface Props {
   locale: Locale
   dict: Dictionary
-  fast: FastMove[]
-  charged: ChargedMove[]
 }
 
-export default function PokemonExplorer({ locale, dict, fast, charged }: Props) {
+export default function PokemonExplorer({ locale, dict }: Props) {
   const { index, error, load, request } = usePokemonIndex()
   const { league, ranks, pickLeague } = useLeague()
   const [pokeSel, setPokeSel] = useState<PokemonEntry | null>(null)
@@ -34,8 +33,6 @@ export default function PokemonExplorer({ locale, dict, fast, charged }: Props) 
   const [showIv, setShowIv] = useState(false)
   const [showMu, setShowMu] = useState(false)
 
-  const fastById = useMemo(() => new Map(fast.map((m) => [m.id, m])), [fast])
-  const chargedById = useMemo(() => new Map(charged.map((m) => [m.id, m])), [charged])
   const name = (m: { name: string; nameEn: string }) => localName(locale, m)
 
   // Load the roster up front (this page is all about it) + restore selection.
@@ -90,11 +87,11 @@ export default function PokemonExplorer({ locale, dict, fast, charged }: Props) 
 
   const fastList = useMemo(
     () => (pokeSel ? pokeSel.fast.map((id) => fastById.get(id)).filter((m): m is FastMove => Boolean(m)) : []),
-    [pokeSel, fastById],
+    [pokeSel],
   )
   const chargedList = useMemo(
     () => (pokeSel ? pokeSel.charged.map((id) => chargedById.get(id)).filter((m): m is ChargedMove => Boolean(m)) : []),
-    [pokeSel, chargedById],
+    [pokeSel],
   )
   // PvP-only subsets for the move-count matrix.
   const mcFast = useMemo(() => fastList.filter((m) => m.pvp), [fastList])
@@ -182,8 +179,6 @@ export default function PokemonExplorer({ locale, dict, fast, charged }: Props) 
             b={pokeB}
             league={league}
             ranks={ranks}
-            fastById={fastById}
-            chargedById={chargedById}
             locale={locale}
             dict={dict}
             onClose={exitCompare}

@@ -1,7 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro'
 import MoveExplorer from '@/components/MoveExplorer.tsx'
-import { chargedMoves } from '@/lib/moves'
 import { getDictionary, localeStaticPaths, type Locale } from '@/lib/i18n'
 
 export function getStaticPaths() {
@@ -13,5 +12,5 @@ const dict = getDictionary(lang)
 ---
 
 <Base locale={lang} title={dict.nav.charged} description={dict.meta.desc.charged}>
-  <MoveExplorer client:load category="charged" locale={lang} dict={dict} moves={chargedMoves} />
+  <MoveExplorer client:load category="charged" locale={lang} dict={dict} />
 </Base>

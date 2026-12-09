@@ -1,7 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro'
 import MoveExplorer from '@/components/MoveExplorer.tsx'
-import { fastMoves } from '@/lib/moves'
 import { getDictionary, localeStaticPaths, type Locale } from '@/lib/i18n'
 
 export function getStaticPaths() {
@@ -13,5 +12,5 @@ const dict = getDictionary(lang)
 ---
 
 <Base locale={lang} title={dict.nav.fast} description={dict.meta.desc.fast}>
-  <MoveExplorer client:load category="fast" locale={lang} dict={dict} moves={fastMoves} />
+  <MoveExplorer client:load category="fast" locale={lang} dict={dict} />
 </Base>

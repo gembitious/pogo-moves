@@ -1,7 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro'
 import MovePage from '@/components/MovePage.tsx'
-import { fastMoves, chargedMoves } from '@/lib/moves'
 import { getDictionary, localeStaticPaths, type Locale } from '@/lib/i18n'
 
 export function getStaticPaths() {
@@ -13,5 +12,5 @@ const dict = getDictionary(lang)
 ---
 
 <Base locale={lang} title={dict.nav.move} description={dict.meta.desc.move}>
-  <MovePage client:load locale={lang} dict={dict} fast={fastMoves} charged={chargedMoves} />
+  <MovePage client:load locale={lang} dict={dict} />
 </Base>

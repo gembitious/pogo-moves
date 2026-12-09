@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { TYPE_COLORS, TYPE_TEXT } from '@/lib/types'
 import { fmt, localName, type Dictionary, type Locale } from '@/lib/i18n'
-import type { ChargedMove, FastMove } from '@/lib/formulas'
 import { bestStatLines, type MoveRef } from '@/lib/moveStats'
+import { moveRefById } from '@/lib/moves'
 import { resolveSpecies, usersOf, type PokemonEntry } from '@/lib/pokemonIndex'
 import { readMoveId, writeMoveId } from '@/lib/urlState'
 import { usePokemonIndex } from '@/hooks/usePokemonIndex'
@@ -17,38 +17,28 @@ import { TypeIcon } from './TypeIcon'
 interface Props {
   locale: Locale
   dict: Dictionary
-  fast: FastMove[]
-  charged: ChargedMove[]
 }
 
-export default function MovePage({ locale, dict, fast, charged }: Props) {
+export default function MovePage({ locale, dict }: Props) {
   const [sel, setSel] = useState<MoveRef | null>(null)
   const { index, error, request } = usePokemonIndex()
   const { league, ranks, pickLeague } = useLeague()
 
   const name = (m: { name: string; nameEn: string }) => localName(locale, m)
 
-  // id -> {move, category} for selection + ?m= restore (fast/charged ids are distinct).
-  const byId = useMemo(() => {
-    const m = new Map<string, MoveRef>()
-    for (const mv of fast) m.set(mv.id, { move: mv, category: 'fast' })
-    for (const mv of charged) m.set(mv.id, { move: mv, category: 'charged' })
-    return m
-  }, [fast, charged])
-
   const moveOpts = useMemo<MoveOption[]>(
-    () => [...byId.values()].map(({ move }) => ({ id: move.id, label: name(move), type: move.type })),
-    [byId, locale],
+    () => [...moveRefById.values()].map(({ move }) => ({ id: move.id, label: name(move), type: move.type })),
+    [locale],
   )
 
   useEffect(() => {
     request()
     const m = readMoveId()
-    if (m && byId.has(m)) setSel(byId.get(m)!)
+    if (m) setSel(moveRefById.get(m) ?? null)
   }, [])
 
   const pick = (id: string) => {
-    const p = byId.get(id)
+    const p = moveRefById.get(id)
     if (!p) return
     setSel(p)
     writeMoveId(id)

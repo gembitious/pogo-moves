@@ -1,12 +1,11 @@
 /** @jsxImportSource preact */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { POKEMON_TYPES, TYPE_COLORS, TYPE_TEXT, type MoveCategory, type MoveMode, type PokemonType } from '@/lib/types'
-import { type ChargedMove, type FastMove } from '@/lib/formulas'
 import { buildPoints } from '@/lib/moveChart'
 import { getChartConfig } from '@/lib/chartConfig'
 import { plotRect } from '@/lib/chartLayout'
 import { localName, type Dictionary, type Locale } from '@/lib/i18n'
-import { SHADOW_ONLY_MOVES } from '@/lib/moves'
+import { MOVE_REFS, SHADOW_ONLY_MOVES } from '@/lib/moves'
 import { usersOf, type PokemonEntry } from '@/lib/pokemonIndex'
 import { moveHref } from '@/lib/routes'
 import { readMoveId, readSelectedId, writeMoveId, writeSelectedId } from '@/lib/urlState'
@@ -24,13 +23,12 @@ interface Props {
   category: MoveCategory
   locale: Locale
   dict: Dictionary
-  moves: FastMove[] | ChargedMove[]
 }
 
 // A move category's page: type filter + PvP/PvE + chart/list toggle over the move
 // scatter, a Pokémon search that highlights a species' moves, and the move panel.
 // Owns the selection state (URL-backed); MoveChart / MoveList / MovePanel draw it.
-export default function MoveExplorer({ category, locale, dict, moves }: Props) {
+export default function MoveExplorer({ category, locale, dict }: Props) {
   const [mode, setMode] = useState<MoveMode>('pvp')
   const [selected, setSelected] = useState<Set<PokemonType>>(new Set())
   const [view, setView] = useState<'chart' | 'list'>('chart')
@@ -48,7 +46,7 @@ export default function MoveExplorer({ category, locale, dict, moves }: Props) {
   const cfg = useMemo(() => getChartConfig(category, mode), [category, mode])
   useEffect(zoom.reset, [cfg]) // a new domain starts unzoomed
 
-  const allPoints = useMemo(() => buildPoints(category, mode, moves, dict, locale), [category, mode, moves, dict, locale])
+  const allPoints = useMemo(() => buildPoints(MOVE_REFS[category], mode, dict, locale), [category, mode, dict, locale])
   const points = useMemo(
     () => allPoints.filter((p) => selected.size === 0 || selected.has(p.type)),
     [allPoints, selected],

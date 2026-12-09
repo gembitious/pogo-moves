@@ -1,7 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro'
 import PokemonExplorer from '@/components/PokemonExplorer.tsx'
-import { fastMoves, chargedMoves } from '@/lib/moves'
 import { getDictionary, localeStaticPaths, type Locale } from '@/lib/i18n'
 
 export function getStaticPaths() {
@@ -13,5 +12,5 @@ const dict = getDictionary(lang)
 ---
 
 <Base locale={lang} title={dict.nav.pokemon} description={dict.meta.desc.pokemon}>
-  <PokemonExplorer client:load locale={lang} dict={dict} fast={fastMoves} charged={chargedMoves} />
+  <PokemonExplorer client:load locale={lang} dict={dict} />
 </Base>
