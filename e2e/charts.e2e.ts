@@ -54,6 +54,26 @@ test.describe('move charts', () => {
     await expect(panel.locator('.panel-details')).toHaveAttribute('href', '/ko/move?m=counter')
   })
 
+  test('a cluster of overlapping moves opens a popover to pick from', async ({ page, isMobile }) => {
+    await page.goto('/ko')
+    const cluster = page.locator('.chart .chip.cluster').nth(2)
+    const pop = page.locator('.cluster-pop')
+    // One tap opens it on touch (it must not open-then-close); hover does on desktop.
+    if (isMobile) await cluster.tap()
+    else await cluster.hover()
+    await expect(pop).toBeVisible()
+    await expect(cluster).toHaveAttribute('aria-expanded', 'true')
+    if (isMobile) {
+      await cluster.tap() // a second tap closes it again
+      await expect(pop).toBeHidden()
+      await cluster.tap()
+    }
+    await pop.locator('.cluster-pop-item').first().click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(pop).toBeHidden()
+    expect(param(page.url(), 'm')).not.toBeNull()
+  })
+
   test('picking a move from search opens its panel and writes ?m=', async ({ page }) => {
     await page.goto('/ko')
     await page.locator('.poke-input').fill('애시드봄')

@@ -150,6 +150,16 @@ export function MoveChart({ points, cfg, size, plot, zoom, highlight, locale, di
   const closeClusterSoon = () => {
     popTimer.current = setTimeout(() => setExpanded(null), POP_LINGER)
   }
+  // Was the pressed cluster's popover already open before this press? A press focuses
+  // the glyph, which opens the popover — so the click that follows must only close a
+  // popover that predates it, or a tap would open and instantly re-close it.
+  const openBeforePress = useRef(false)
+  const clickCluster = (key: string, e: MouseEvent) => {
+    if (dragged.current) return
+    const wasOpen = e.detail === 0 ? expanded === key : openBeforePress.current // detail 0 = keyboard
+    if (wasOpen) setExpanded(null)
+    else openCluster(key)
+  }
 
   // Close an open cluster popover on any outside click.
   useEffect(() => {
@@ -289,7 +299,8 @@ export function MoveChart({ points, cfg, size, plot, zoom, highlight, locale, di
             onPointerLeave={(e) => e.pointerType === 'mouse' && closeClusterSoon()}
             onFocus={() => openCluster(c.key)}
             onBlur={closeClusterSoon}
-            onClick={() => !dragged.current && setExpanded((e) => (e === c.key ? null : c.key))}
+            onPointerDown={() => (openBeforePress.current = expanded === c.key)}
+            onClick={(e) => clickCluster(c.key, e)}
           >
             <ClusterGlyph pts={c.pts} />
           </button>
