@@ -1,6 +1,7 @@
 // Pure move → chart-point mapping, shared by the scatter and the list view.
 import { chargedDpe, chargedPveDps, fastPvpDpt, fastPvpEpt, type ChargedMove, type FastMove } from './formulas'
-import { fmt, localName, type Dictionary, type Locale } from './i18n'
+import { localName, type Dictionary, type Locale } from './i18n'
+import { statLines, type MoveRef } from './moveStats'
 import type { MoveCategory, MoveMode, PokemonType } from './types'
 
 export interface Point {
@@ -13,16 +14,19 @@ export interface Point {
   lines: string[]
 }
 
-function buffLines(pvp: ChargedMove['pvp'], dict: Dictionary): string[] {
-  if (!pvp?.buffs) return []
-  const chance = fmt(dict.move.buffChance, { chance: Math.round((pvp.buffApplyChance ?? 0) * 100) })
-  const target = pvp.buffTarget === 'self' ? dict.move.self : dict.move.opponent
-  const [atk, def] = pvp.buffs
-  const parts: string[] = []
-  const rank = (n: number) => (n > 0 ? fmt(dict.move.rankUp, { n }) : fmt(dict.move.rankDown, { n: Math.abs(n) }))
-  if (atk !== 0) parts.push(`${dict.move.attack} ${rank(atk)}`)
-  if (def !== 0) parts.push(`${dict.move.defense} ${rank(def)}`)
-  return [`${chance} ${target} ${parts.join(', ')}`]
+// Where a move sits on its chart: fast = DPT × EPT, charged PvP = Energy × DPE,
+// charged PvE = DPS × DPE. null when it has no stats in that mode.
+function coords(ref: MoveRef, mode: MoveMode): { power: number; x: number; y: number } | null {
+  if (ref.category === 'fast') {
+    const p = ref.move.pvp
+    return p && { power: p.power, x: fastPvpDpt(p), y: fastPvpEpt(p) }
+  }
+  if (mode === 'pvp') {
+    const p = ref.move.pvp
+    return p && { power: p.power, x: p.energy, y: chargedDpe(p) }
+  }
+  const p = ref.move.pve
+  return p && { power: p.power, x: chargedPveDps(p), y: chargedDpe(p) }
 }
 
 export function buildPoints(
@@ -32,59 +36,12 @@ export function buildPoints(
   dict: Dictionary,
   locale: Locale,
 ): Point[] {
-  const label = (m: { name: string; nameEn: string }) => localName(locale, m)
-  if (category === 'fast') {
-    return (moves as FastMove[])
-      .filter((m) => m.pvp)
-      .map((m) => {
-        const p = m.pvp!
-        const dpt = fastPvpDpt(p)
-        const ept = fastPvpEpt(p)
-        return {
-          id: m.id,
-          label: label(m),
-          type: m.type,
-          power: p.power,
-          x: dpt,
-          y: ept,
-          lines: [
-            `${dict.move.damage} ${p.power} · ${dict.move.energy} ${p.energyGain} · ${dict.move.turn} ${p.turn}`,
-            `DPT ${dpt} · EPT ${ept}`,
-          ],
-        }
-      })
+  const points: Point[] = []
+  for (const move of moves) {
+    const ref = { category, move } as MoveRef // `category` says which of the two lists this is
+    const at = coords(ref, mode)
+    const lines = at && statLines(ref, mode, dict)
+    if (at && lines) points.push({ id: move.id, label: localName(locale, move), type: move.type, ...at, lines })
   }
-  if (mode === 'pvp') {
-    return (moves as ChargedMove[])
-      .filter((m) => m.pvp)
-      .map((m) => {
-        const p = m.pvp!
-        const dpe = chargedDpe(p)
-        return {
-          id: m.id,
-          label: label(m),
-          type: m.type,
-          power: p.power,
-          x: p.energy,
-          y: dpe,
-          lines: [`${dict.move.damage} ${p.power} · ${dict.move.energy} ${p.energy}`, `DPE ${dpe}`, ...buffLines(p, dict)],
-        }
-      })
-  }
-  return (moves as ChargedMove[])
-    .filter((m) => m.pve)
-    .map((m) => {
-      const p = m.pve!
-      const dpe = chargedDpe(p)
-      const dps = chargedPveDps(p)
-      return {
-        id: m.id,
-        label: label(m),
-        type: m.type,
-        power: p.power,
-        x: dps,
-        y: dpe,
-        lines: [`${dict.move.damage} ${p.power} · ${dict.move.energy} ${p.energy}`, `DPS ${dps} · DPE ${dpe}`],
-      }
-    })
+  return points
 }

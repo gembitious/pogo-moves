@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { pvpDamage, breakpointAtk, typeMultiplier } from './damage'
+import { pvpDamage, breakpointAtk } from './damage'
 
 describe('pvpDamage', () => {
   it('matches the hand-computed formula', () => {
@@ -20,14 +20,5 @@ describe('breakpointAtk', () => {
     // at ⌈bp⌉ the damage is indeed 8, and just below it is 7
     expect(pvpDamage({ power: 8, atk: Math.ceil(bp), def: 100, stab: true, effectiveness: 1 })).toBe(8)
     expect(pvpDamage({ power: 8, atk: Math.floor(bp), def: 100, stab: true, effectiveness: 1 })).toBe(7)
-  })
-})
-
-describe('typeMultiplier', () => {
-  it('combines effectiveness across defender types', () => {
-    // water vs fire/ground = 1.6 × 1.6 = 2.56
-    expect(typeMultiplier('water', ['fire', 'ground'])).toBeCloseTo(2.56, 4)
-    // fire vs water = resisted
-    expect(typeMultiplier('fire', ['water'])).toBeCloseTo(0.625, 4)
   })
 })

@@ -1,14 +1,16 @@
 /** @jsxImportSource preact */
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { POKEMON_TYPES, TYPE_COLORS, TYPE_TEXT, type PokemonType } from '@/lib/types'
+import { POKEMON_TYPES, TYPE_COLORS, TYPE_TEXT } from '@/lib/types'
 import { fmt, localName, type Dictionary, type Locale } from '@/lib/i18n'
-import { loadPokemonIndex, type PokemonEntry, type PokemonIndex } from '@/lib/pokemonIndex'
+import type { PokemonEntry } from '@/lib/pokemonIndex'
 import { teamDefense, teamOffense } from '@/lib/teamCoverage'
 import { readTeamIds, writeTeamIds } from '@/lib/urlState'
+import { usePokemonIndex } from '@/hooks/usePokemonIndex'
+import { LoadError } from './LoadError'
 import { PokeSprite } from './PokeSprite'
 import { PokemonSearch } from './PokemonSearch'
+import { TypeIcon } from './TypeIcon'
 
-const base = import.meta.env.BASE_URL
 const MAX_TEAM = 6
 
 interface Props {
@@ -21,23 +23,10 @@ const effClass = (m: number) => (m >= 2.5 ? 'ec-2w' : m > 1.01 ? 'ec-w' : m < 0.
 const fmtMult = (m: number) => (Math.abs(m - 1) < 0.01 ? '' : m.toFixed(2).replace(/\.?0+$/, ''))
 
 export default function TeamCoverage({ locale, dict }: Props) {
-  const [pdata, setPdata] = useState<PokemonIndex | null>(null)
-  const [err, setErr] = useState(false)
+  const { index, error, load, request } = usePokemonIndex()
   const [ids, setIds] = useState<string[]>([])
 
   const name = (m: PokemonEntry) => localName(locale, m)
-
-  const load = async () => {
-    setErr(false)
-    try {
-      const d = await loadPokemonIndex(base)
-      setPdata(d)
-      return d
-    } catch (e) {
-      setErr(true)
-      throw e
-    }
-  }
 
   useEffect(() => {
     load()
@@ -49,8 +38,8 @@ export default function TeamCoverage({ locale, dict }: Props) {
   }, [])
 
   const team = useMemo(
-    () => (pdata ? ids.map((id) => pdata.byId.get(id)).filter((m): m is PokemonEntry => Boolean(m)) : []),
-    [ids, pdata],
+    () => (index ? ids.map((id) => index.byId.get(id)).filter((m): m is PokemonEntry => Boolean(m)) : []),
+    [ids, index],
   )
 
   const add = (m: PokemonEntry) => {
@@ -75,14 +64,10 @@ export default function TeamCoverage({ locale, dict }: Props) {
   const covered = POKEMON_TYPES.filter((t) => offense[t])
   const shared = defense.filter((r) => r.weak >= 2)
 
-  const typeIcon = (t: PokemonType, size = 18) => (
-    <img src={`${base}images/types/${t}.png`} width={size} height={size} alt={dict.type[t]} title={dict.type[t]} />
-  )
-
   return (
     <div class="team">
       {team.length < MAX_TEAM && (
-        <PokemonSearch list={pdata?.list} locale={locale} dict={dict} onSelect={add} onActivate={load} className="dex-search" />
+        <PokemonSearch list={index?.list} locale={locale} dict={dict} onSelect={add} onActivate={request} className="dex-search" />
       )}
 
       {team.length > 0 && (
@@ -100,13 +85,8 @@ export default function TeamCoverage({ locale, dict }: Props) {
       )}
 
       {team.length === 0 ? (
-        err ? (
-          <div class="dex-empty">
-            {dict.common.error}{' '}
-            <button class="retry-btn" onClick={() => load().catch(() => {})}>
-              {dict.common.retry}
-            </button>
-          </div>
+        error ? (
+          <LoadError dict={dict} onRetry={request} />
         ) : (
           <div class="dex-empty">{dict.team.empty}</div>
         )
@@ -117,7 +97,7 @@ export default function TeamCoverage({ locale, dict }: Props) {
               <span class="team-shared-label">{dict.team.shared}</span>
               {shared.map((r) => (
                 <span key={r.type} class="team-shared-chip" style={{ background: TYPE_COLORS[r.type], color: TYPE_TEXT[r.type] }}>
-                  {typeIcon(r.type, 15)}
+                  <TypeIcon type={r.type} size={15} dict={dict} title />
                   {dict.type[r.type]} <strong>{r.weak}</strong>
                 </span>
               ))}
@@ -143,7 +123,7 @@ export default function TeamCoverage({ locale, dict }: Props) {
                   {defense.map((r) => (
                     <tr key={r.type} class={r.weak >= 2 ? 'shared' : ''}>
                       <th class="cov-type" style={{ background: TYPE_COLORS[r.type] }}>
-                        {typeIcon(r.type, 18)}
+                        <TypeIcon type={r.type} size={18} dict={dict} title />
                       </th>
                       {r.mults.map((m, i) => (
                         <td key={i} class={`cov-cell ${effClass(m)}`} title={`${name(team[i])} · ${dict.type[r.type]} ×${+m.toFixed(2)}`}>
@@ -171,7 +151,7 @@ export default function TeamCoverage({ locale, dict }: Props) {
                   style={offense[t] ? { background: TYPE_COLORS[t], color: TYPE_TEXT[t] } : undefined}
                   title={`${dict.type[t]}${offense[t] ? ' ✓' : ''}`}
                 >
-                  {typeIcon(t, 16)}
+                  <TypeIcon type={t} size={16} dict={dict} title />
                 </span>
               ))}
             </div>

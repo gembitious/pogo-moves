@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EFFECT_MULTIPLIER, TYPE_MATRIX, getEffectiveness } from '@/lib/typeEffectiveness'
+import { EFFECT_MULTIPLIER, TYPE_MATRIX, getEffectiveness, typeMultiplier } from '@/lib/typeEffectiveness'
 import { POKEMON_TYPES } from '@/lib/types'
 
 describe('getEffectiveness', () => {
@@ -24,10 +24,21 @@ describe('getEffectiveness', () => {
 
 describe('EFFECT_MULTIPLIER', () => {
   it('uses GO values (no immunity; ×0 becomes a double resist)', () => {
-    expect(EFFECT_MULTIPLIER.super_effective).toBe(1.6)
+    expect(EFFECT_MULTIPLIER.super_effective).toBeCloseTo(1.6, 6) // Niantic's float, not exactly 1.6
     expect(EFFECT_MULTIPLIER.netural).toBe(1)
     expect(EFFECT_MULTIPLIER.resisted).toBe(0.625)
     expect(EFFECT_MULTIPLIER.doubly_resisted).toBeCloseTo(0.625 * 0.625)
+  })
+})
+
+describe('typeMultiplier', () => {
+  it('multiplies effectiveness across a defender’s types', () => {
+    // fire/ground takes double super-effective from water
+    expect(typeMultiplier('water', ['fire', 'ground'])).toBeCloseTo(2.56, 5)
+    // grass vs water/flying: SE × resisted = neutral
+    expect(typeMultiplier('grass', ['water', 'flying'])).toBeCloseTo(1, 5)
+    // single resist
+    expect(typeMultiplier('fire', ['water'])).toBeCloseTo(0.625, 5)
   })
 })
 

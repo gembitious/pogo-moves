@@ -2,8 +2,8 @@
 import { useMemo, useState } from 'preact/hooks'
 import type { Dictionary } from '@/lib/i18n'
 import type { Point } from '@/lib/moveChart'
+import { TypeIcon } from './TypeIcon'
 
-const base = import.meta.env.BASE_URL
 type SortKey = 'name' | 'type' | 'power' | 'x' | 'y'
 
 interface Props {
@@ -73,7 +73,7 @@ export function MoveList({ points, highlight, xLabel, yLabel, dict, onPick }: Pr
               </td>
               <td class="mv-cell-name">{p.label}</td>
               <td>
-                <img class="mv-type-ic" src={`${base}images/types/${p.type}.png`} width={18} height={18} alt={dict.type[p.type]} />
+                <TypeIcon class="mv-type-ic" type={p.type} size={18} dict={dict} />
               </td>
               <td class="num">{p.power}</td>
               <td class="num">{p.x}</td>

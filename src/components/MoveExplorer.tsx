@@ -12,14 +12,16 @@ import { type ChargedMove, type FastMove } from '@/lib/formulas'
 import { buildPoints, type Point } from '@/lib/moveChart'
 import { getChartConfig } from '@/lib/chartConfig'
 import { type Dictionary, type Locale } from '@/lib/i18n'
-import { loadPokemonIndex, type PokemonEntry, type PokemonIndex } from '@/lib/pokemonIndex'
+import { usersOf, type PokemonEntry } from '@/lib/pokemonIndex'
+import { moveHref } from '@/lib/routes'
+import { usePokemonIndex } from '@/hooks/usePokemonIndex'
 import { PokeSprite } from './PokeSprite'
 import { PokemonSearch } from './PokemonSearch'
 import { MoveList } from './MoveList'
 import { MovePanel } from './MovePanel'
+import { TypeIcon } from './TypeIcon'
 import { readMoveId, readSelectedId, writeMoveId, writeSelectedId } from '@/lib/urlState'
 
-const base = import.meta.env.BASE_URL
 const PAD = { left: 56, right: 18, top: 14, bottom: 44 } // px around the plot area
 // Locked to Shadow / Purified forms, which the reverse index (base species only) omits.
 const SHADOW_LOCKED = new Set(['frustration', 'return'])
@@ -84,9 +86,8 @@ export default function MoveExplorer({ category, locale, dict, moves }: Props) {
   const [selected, setSelected] = useState<Set<PokemonType>>(new Set())
   const [hover, setHover] = useState<string | null>(null)
   const [picked, setPicked] = useState<string | null>(null)
-  const [pdata, setPdata] = useState<PokemonIndex | null>(null)
+  const { index: pdata, error: loadErr, load, request } = usePokemonIndex()
   const [pokeSel, setPokeSel] = useState<PokemonEntry | null>(null)
-  const [loadErr, setLoadErr] = useState(false)
   const [view, setView] = useState<'chart' | 'list'>('chart')
   const [expanded, setExpanded] = useState<string | null>(null)
   const [popHover, setPopHover] = useState<string | null>(null)
@@ -254,19 +255,7 @@ export default function MoveExplorer({ category, locale, dict, moves }: Props) {
     return ids
   }, [clusters, locale])
 
-  // Load the index on demand (search focus, an open move panel, or a restored selection).
-  const load = async () => {
-    if (pdata) return pdata
-    setLoadErr(false)
-    try {
-      const d = await loadPokemonIndex(base)
-      setPdata(d)
-      return d
-    } catch (e) {
-      setLoadErr(true)
-      throw e
-    }
-  }
+  // The index loads on demand (search focus, an open move panel, or a restored selection).
   const openPanel = (id: string) => {
     setHover(null) // avoid a lingering hover label/tooltip after a tap on touch
     setPicked(id)
@@ -311,13 +300,7 @@ export default function MoveExplorer({ category, locale, dict, moves }: Props) {
     () => (picked ? allPoints.find((p) => p.id === picked) ?? null : null),
     [picked, allPoints],
   )
-  const pickedMons = useMemo(() => {
-    if (!picked || !pdata) return null
-    return (pdata.reverse[picked] ?? [])
-      .map((id) => pdata.byId.get(id))
-      .filter((m): m is PokemonEntry => Boolean(m))
-      .sort((a, b) => a.dex - b.dex)
-  }, [picked, pdata])
+  const pickedMons = useMemo(() => (picked && pdata ? usersOf(pdata, picked) : null), [picked, pdata])
 
   const selectPoke = (m: PokemonEntry) => {
     setPokeSel(m)
@@ -448,7 +431,7 @@ export default function MoveExplorer({ category, locale, dict, moves }: Props) {
             locale={locale}
             dict={dict}
             onSelect={selectPoke}
-            onActivate={load}
+            onActivate={request}
           />
         )}
         <div class="filter-bar scroll-hidden">
@@ -477,7 +460,7 @@ export default function MoveExplorer({ category, locale, dict, moves }: Props) {
                 style={{ background: TYPE_COLORS[t], color: TYPE_TEXT[t], opacity: active ? 1 : 0.3 }}
                 onClick={() => toggleType(t)}
               >
-                <img src={`${base}images/types/${t}.png`} width={18} height={18} alt={dict.type[t]} />
+                <TypeIcon type={t} size={18} dict={dict} />
                 <span class="type-btn-label">{dict.type[t]}</span>
               </button>
             )
@@ -697,9 +680,9 @@ export default function MoveExplorer({ category, locale, dict, moves }: Props) {
           shadowLocked={SHADOW_LOCKED.has(picked!)}
           locale={locale}
           dict={dict}
-          detailHref={`${base}${locale}/move?m=${picked}`}
-          onRetry={() => load().catch(() => {})}
-          onShowMons={() => load().catch(() => {})}
+          detailHref={moveHref(locale, picked!)}
+          onRetry={request}
+          onShowMons={request}
           onClose={closePanel}
         />
       )}

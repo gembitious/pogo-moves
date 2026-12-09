@@ -6,9 +6,11 @@ import { POKEMON_TYPES, type PokemonType } from './types'
 
 export type Effectiveness = 'super_effective' | 'netural' | 'resisted' | 'doubly_resisted'
 
-// Multipliers (kept for reference / future dual-type math).
+// Damage multipliers — Niantic's exact float values (as in pvpoke's DamageMultiplier),
+// so damage / breakpoint math lands on the right integer. Display code rounds them
+// (×1.6, ×0.625, ×0.39).
 export const EFFECT_MULTIPLIER: Record<Effectiveness, number> = {
-  super_effective: 1.6,
+  super_effective: 1.60000002384185791015625,
   netural: 1, // legacy spelling, kept to match the /images/types/type_netural.png asset
   resisted: 0.625,
   doubly_resisted: 0.390625,
@@ -69,3 +71,11 @@ export const TYPE_MATRIX: Record<PokemonType, Record<PokemonType, Effectiveness>
     Object.fromEntries(POKEMON_TYPES.map((defender) => [defender, getEffectiveness(attacker, defender)])),
   ]),
 ) as Record<PokemonType, Record<PokemonType, Effectiveness>>
+
+// Combined multiplier of an attacking type against a defender's type(s) — how much
+// damage a move of that type deals / a mon of those types takes.
+export function typeMultiplier(attacker: PokemonType, defenderTypes: readonly PokemonType[]): number {
+  let m = 1
+  for (const d of defenderTypes) m *= EFFECT_MULTIPLIER[getEffectiveness(attacker, d)]
+  return m
+}

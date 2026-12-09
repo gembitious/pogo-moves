@@ -1,11 +1,10 @@
 /** @jsxImportSource preact */
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { TYPE_COLORS, type PokemonType } from '@/lib/types'
-import { fmt, localName, type Dictionary, type Locale } from '@/lib/i18n'
+import { fmt, type Dictionary, type Locale } from '@/lib/i18n'
 import type { PokemonEntry } from '@/lib/pokemonIndex'
-import { PokeSprite } from './PokeSprite'
-
-const base = import.meta.env.BASE_URL
+import { LoadError } from './LoadError'
+import { PokeCard } from './PokeCard'
 
 interface Props {
   point: { type: PokemonType; label: string; lines: string[] }
@@ -45,8 +44,6 @@ export function MovePanel({ point, mons, loading, loadErr, shadowLocked, locale,
       prev?.focus?.()
     }
   }, [])
-
-  const name = (m: PokemonEntry) => localName(locale, m)
 
   return (
     <div class="panel-backdrop" onClick={onClose}>
@@ -105,12 +102,7 @@ export function MovePanel({ point, mons, loading, loadErr, shadowLocked, locale,
               {mons && <span class="panel-count">{fmt(dict.panel.count, { n: mons.length })}</span>}
             </div>
             {loadErr ? (
-              <div class="panel-msg">
-                {dict.common.error}{' '}
-                <button class="retry-btn" onClick={onRetry}>
-                  {dict.common.retry}
-                </button>
-              </div>
+              <LoadError class="panel-msg" dict={dict} onRetry={onRetry} />
             ) : loading ? (
               <div class="panel-msg">{dict.panel.loading}</div>
             ) : mons && mons.length === 0 ? (
@@ -118,10 +110,7 @@ export function MovePanel({ point, mons, loading, loadErr, shadowLocked, locale,
             ) : (
               <div class="poke-grid scroll-hidden">
                 {mons!.map((m) => (
-                  <a key={m.id} class="poke-card" href={`${base}${locale}/pokemon?p=${m.id}`} title={name(m)}>
-                    <PokeSprite mon={m} />
-                    <span class="poke-name static-text">{name(m)}</span>
-                  </a>
+                  <PokeCard key={m.id} mon={m} locale={locale} />
                 ))}
               </div>
             )}
