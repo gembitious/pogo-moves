@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Dictionary } from '@/lib/i18n'
-import type { League } from '@/lib/rankings'
+import type { League } from '@/lib/leagues'
 import { cmpVs, findSpread, rankSpreads, searchString, type IvSpread } from '@/lib/ivRank'
 
 interface Props {

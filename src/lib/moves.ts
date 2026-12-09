@@ -2,11 +2,11 @@
 // Islands import this module directly, so the data ships once as a hashed, cacheable
 // chunk shared by every page instead of being serialized into each page's HTML.
 import data from '@/data/moves.json'
-import type { ChargedMove, FastMove } from './formulas'
+import type { ChargedMove, FastMove, MoveDataset } from './formulas'
 import type { MoveRef } from './moveStats'
 import type { MoveCategory } from './types'
 
-const dataset = data as unknown as { fast: FastMove[]; charged: ChargedMove[] }
+const dataset = data as unknown as MoveDataset
 
 // `unreleased` moves (roar_of_time, spacial_rend) were hidden from the legacy
 // charts; keep that behavior.

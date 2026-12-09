@@ -34,7 +34,7 @@ pvpoke 같은 배틀 엔진을 흉내내지 않고, 표준 공개 공식으로 *
 | 파생 무브 스탯(dpt/ept/dpe/dps) | `lib/formulas.ts` |
 
 리그 랭킹·추천 무브셋·매치업(유리/불리)은 pvpoke가 공개한 데이터를 가공해 **표시**합니다
-(`lib/rankings.ts`, `scripts/build-rankings.mjs`). 즉 랭킹 데이터는 pvpoke 산출물, 계산 도구는 자체 구현입니다.
+(`lib/rankings.ts`, `scripts/build-rankings.ts`). 즉 랭킹 데이터는 pvpoke 산출물, 계산 도구는 자체 구현입니다.
 
 ## 기술 스택
 
@@ -48,7 +48,7 @@ pvpoke 같은 배틀 엔진을 흉내내지 않고, 표준 공개 공식으로 *
 ```bash
 npm install
 npm run dev        # 개발 서버
-npm run build      # 인덱스 생성 + 정적 빌드 -> dist/
+npm run build      # 정적 빌드 -> dist/
 npm run preview    # 빌드 결과 미리보기
 npm run check      # 타입 체크 (astro check)
 npm test           # 단위 테스트 (vitest)
@@ -61,7 +61,6 @@ npm run check-data # 데이터 무결성 검사
 src/
   data/
     moves.json        # 기술 데이터 (원시 스탯만 — 파생값은 계산)
-    pokemon.json      # 포켓몬 로스터·스탯·기술셋·그림자 적격 (pvpoke)
     i18n/{ko,en}.json # UI 문자열 + 타입명 (단일 출처)
   lib/
     formulas.ts          # 원시 스탯 -> dpt/ept/dpe/dps + 무브 카운트
@@ -84,13 +83,16 @@ src/
   layouts/Base.astro     # 메타/OG · PWA · service worker 등록
   pages/[lang]/          # /ko, /en · index(=charged), fast, move, pokemon, team, type
   pages/sitemap.xml.ts
-scripts/
-  check-data.mjs / build-data.mjs        # 무브 데이터 무결성 / 시즌 파이프라인
-  build-pokemon-data.mjs                 # pvpoke 로스터 갱신 (drift 리포트)
-  build-pokemon-index.mjs                # 슬림 인덱스/역인덱스 (build에 포함)
-  build-rankings.mjs                     # pvpoke 리그 랭킹 슬림화 (-> public/data)
-  build-cpm.mjs                          # PokeMiners 게임마스터 -> CPM 표 (lib/cpm.ts)
-  fetch-pokemon-images.mjs / build-pokemon-images.mjs  # 스프라이트
+scripts/                                 # 데이터 파이프라인 (TypeScript, `node`로 직접 실행)
+  build-data.ts                          # GAME_MASTER -> moves.json 스탯 갱신 (시즌 파이프라인)
+  build-pokemon-index.ts                 # pvpoke 로스터 -> 슬림 인덱스/역인덱스 (drift 리포트)
+  build-rankings.ts                      # pvpoke 리그 랭킹 슬림화 (-> public/data)
+  build-cpm.ts                           # PokeMiners 게임마스터 -> CPM 표 (lib/cpm.ts)
+  check-data.ts / guard-data.ts          # 스키마 검증 / 규모 급감 차단
+  data-change-summary.ts                 # 주간 갱신 PR 본문 요약
+  fetch-pokemon-images.ts / build-pokemon-images.ts  # 스프라이트
+  lib/validate.ts                        # 데이터 스키마 검증기 (빌더·check-data·테스트 공용)
+  lib/files.ts, lib/sources.ts           # 데이터 파일 경로 / 원천 URL·--source 로딩
 ```
 
 ## 데이터 모델
@@ -121,10 +123,17 @@ scripts/
 ```bash
 npm run build-data             # 비교만 — 변경/신규/미매핑 리포트 출력
 npm run build-data -- --write  # moves.json 갱신
-npm run check-data             # 스키마 검증
+npm run build-pokemon-index    # pvpoke 로스터 -> public/data/pokemon-index.json + move-pokemon.json
 npm run build-rankings         # pvpoke 리그 랭킹(GL/UL/ML) -> public/data/rankings-*.json
 npm run build-cpm              # PokeMiners 게임마스터 CPM 표 -> src/lib/cpm.ts
+npm run check-data             # 스키마 검증 (커밋된 데이터 전부)
 ```
+
+스크립트는 TypeScript이고 빌드 단계 없이 `node scripts/<이름>.ts`로 실행됩니다(Node의 타입
+스트리핑 — **Node 22.18 이상** 필요). 앱과 같은 타입(`MoveDataset`·`PokemonEntry`·`Rankings`)과
+상수(`LEAGUES`·`CP_CAPS`·`POKEMON_TYPES`)를 `src/lib`에서 그대로 가져다 쓰므로, 데이터 형식이
+바뀌면 생성하는 쪽과 읽는 쪽이 `npm run check` 한 번에 같이 걸립니다. 형식 검증은
+`scripts/lib/validate.ts` 한 곳에 있고, 빌더는 쓰기 전에, `check-data`는 CI에서 같은 검증기를 씁니다.
 
 - 스탯(power·energy·turn·duration·damageWindow·buffs)을 GAME_MASTER에서 재생성
 - `name`(한국어)·`nameEn`·로스터는 기존 `moves.json`에서 보존
@@ -134,7 +143,7 @@ npm run build-cpm              # PokeMiners 게임마스터 CPM 표 -> src/lib/c
 한계:
 
 - 자기·상대를 **동시에** 버프하는 무브(예: `obstruct`)는 단일 타깃 스키마로 표현 불가 → 파이프라인이 기존 버프 값을 **보존**(덮어쓰지 않음). 표시는 한쪽만(현재 상대 방어 −1).
-- `--source <path>`로 다운로드 없이 로컬 GAME_MASTER 파일을 쓸 수 있습니다.
+- `--source <path>`로 다운로드 없이 로컬 원천 파일을 쓸 수 있습니다(`build-data`·`build-cpm`은 GAME_MASTER, `build-pokemon-index`는 pvpoke gamemaster).
 
 ### 자동화
 
@@ -142,10 +151,10 @@ npm run build-cpm              # PokeMiners 게임마스터 CPM 표 -> src/lib/c
 받아 → **검증** → **PR 생성/갱신** → **자동 머지**까지 수행합니다. 머지되면 기존 Vercel
 연동이 프로덕션 배포를 트리거합니다.
 
-1. 갱신: `build-data`(무브 스탯) · `build-pokemon-data`(pvpoke 로스터) · `build-cpm`(CPM 표) ·
-   `fetch-images`(누락 스프라이트, best-effort) · `build-pokemon-index`(인덱스) · `build-rankings`(리그 랭킹)
+1. 갱신: `build-data`(무브 스탯) · `build-cpm`(CPM 표) · `fetch-images`(누락 스프라이트, best-effort) ·
+   `build-pokemon-index`(pvpoke 로스터 → 인덱스) · `build-rankings`(리그 랭킹)
 2. 검증: `guard-data`(규모) · `check-data`(스키마) · `check`(타입) · `test` · `build` — **모두 통과해야 머지**
-3. PR: `data/auto-refresh` 브랜치로 열고, 본문에 `scripts/data-change-summary.mjs`가 만든
+3. PR: `data/auto-refresh` 브랜치로 열고, 본문에 `scripts/data-change-summary.ts`가 만든
    **실제 변경 요약**(신규/제거 종, 그림자 적격 수, 기술셋 변경, 한글명 없는 종, 미매핑 무브, 랭킹 증감)을 기재
 4. 머지: 검증 통과 시 squash 자동 머지. 브랜치 보호 등으로 막히면 경고만 남기고 PR을 열어 둠
 
@@ -153,7 +162,7 @@ npm run build-cpm              # PokeMiners 게임마스터 CPM 표 -> src/lib/c
 
 **`guard-data`가 필요한 이유**: 사람이 머지하던 시절엔 눈이 최후 관문이었지만 자동 머지엔 없습니다.
 `check-data`(스키마)·`check`·`test`·`build`는 데이터의 *양*을 보지 않아, 실측상 로스터 10%가
-사라진 파일도 네 검사를 모두 통과합니다. `scripts/guard-data.mjs`는 갱신 전(HEAD) 대비 로스터·
+사라진 파일도 네 검사를 모두 통과합니다. `scripts/guard-data.ts`는 갱신 전(HEAD) 대비 포켓몬
 인덱스·리그 랭킹 엔트리가 **5% 넘게 줄거나 비면 실패**시켜 배포를 막습니다(무브는 파이프라인이
 로스터를 보존하므로 감소 자체를 실패로 봄). 의도된 대량 제거라면 수동 실행 입력 `max_drop`
 (또는 `DATA_GUARD_MAX_DROP=0.2`)으로 한도를 올려 통과시킵니다.
@@ -172,7 +181,7 @@ npm run build-cpm              # PokeMiners 게임마스터 CPM 표 -> src/lib/c
 #### 생성 데이터의 diff 가독성
 
 `public/data/pokemon-index.json`·`move-pokemon.json`은 **레코드당 한 줄**로 씁니다
-(`scripts/lib/json-lines.mjs`). 유효한 JSON이면서(gzip 기준 +0.2% 미만) 한 종만 바뀌면
+(`scripts/lib/json-lines.ts`). 유효한 JSON이면서(gzip 기준 +0.2% 미만) 한 종만 바뀌면
 그 줄만 diff에 잡혀, 주간 갱신 PR을 실제로 리뷰할 수 있습니다. 예전처럼 통짜 한 줄이면
 328KB 파일이 매번 전체 교체로 표시됐습니다.
 
@@ -182,9 +191,10 @@ npm run build-cpm              # PokeMiners 게임마스터 CPM 표 -> src/lib/c
 
 ## 기술 ↔ 포켓몬
 
-`src/data/pokemon.json`(pvpoke)을 슬림 인덱스로 가공합니다
+pvpoke gamemaster의 로스터를 받아 슬림 인덱스로 가공합니다
 (`npm run build-pokemon-index` → `public/data/pokemon-index.json` + 역인덱스
-`move-pokemon.json`, lazy-fetch · `npm run build`에 포함). 이를 통해:
+`move-pokemon.json`, lazy-fetch). 원본 로스터(1.4MB)는 저장소에 두지 않고, 앱이 실제로 읽는
+이 두 파일만 커밋합니다. 이를 통해:
 
 - **무브 → 포켓몬**: 차트의 기술 칩/클러스터 → 그 기술을 쓰는 포켓몬 그리드(+ 기술 도감)
 - **포켓몬 → 기술**: 포켓몬 검색·선택 → 그 포켓몬의 기술 칩을 차트에서 하이라이트(페이지 간 유지)
@@ -192,7 +202,8 @@ npm run build-cpm              # PokeMiners 게임마스터 CPM 표 -> src/lib/c
 
 한글명은 `scripts/data/species-i18n.csv`(PokeAPI 사본, 1025종) + `species-ko-extra.json`(그보다 새로운 종의
 override)에서 옵니다. 갱신 방법은 `scripts/data/README.md` 참고.
-로스터(`pokemon.json`)는 `npm run build-pokemon-data`로 pvpoke에서 갱신합니다(주간 자동화 포함).
+인덱스는 발매된 비그림자 종만 담고, 실행할 때마다 이전 인덱스 대비 추가/제거/변경 종을 리포트합니다
+(주간 자동화 포함). 한글명·스프라이트·`moves.json`을 고친 뒤에도 같은 명령으로 재생성합니다.
 
 ### 스프라이트 갱신
 
@@ -209,4 +220,4 @@ npm run build-pokemon-index    # 받은 뒤 인덱스 재생성 (보유/누락 �
 
 오프라인(클론 보유 시): `npm run build-images -- <pogo_assets 스프라이트 폴더>`.
 규칙: `pm{dex}.icon.png` → `{dex}.png`, 폼은 `{dex}_{form}.png`, mega·연도 코스튬 제외
-(공유 로직 `scripts/lib/pokeminers-sprites.mjs`). 없는 스프라이트는 UI에서 타입색+도감번호 폴백.
+(공유 로직 `scripts/lib/pokeminers-sprites.ts`). 없는 스프라이트는 UI에서 타입색+도감번호 폴백.

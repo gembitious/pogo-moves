@@ -1,15 +1,15 @@
 // Generate the app's brand assets from one SVG mark, using sharp (Astro's image
 // library). Run once and commit the output — not part of the build/CI:
-//   node scripts/build-icons.mjs
+//   node scripts/build-icons.ts
 //
 // Produces: PWA icons (192/512/maskable), apple-touch-icon, favicon.svg/.ico-ish
 // png, and the Open Graph share image (public/og.png).
 import sharp from 'sharp'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { dirname, resolve } from 'node:path'
+import { resolve } from 'node:path'
+import { abs } from './lib/files.ts'
 
-const pub = resolve(dirname(fileURLToPath(import.meta.url)), '../public')
+const pub = abs('public')
 const BG = '#011a25'
 
 // Brand mark in a 512 box: a rising scatter/trend (the move chart) in the palette.
@@ -23,7 +23,7 @@ const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512
 // maskable: full-bleed background + mark scaled into the safe zone
 const maskableSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="${BG}"/><g transform="translate(77 77) scale(0.7)">${MARK}</g></svg>`
 
-const png = (svg, size) => sharp(Buffer.from(svg)).resize(size, size).png()
+const png = (svg: string, size: number) => sharp(Buffer.from(svg)).resize(size, size).png()
 
 mkdirSync(resolve(pub, 'icons'), { recursive: true })
 await png(iconSvg, 192).toFile(resolve(pub, 'icons/pwa-192.png'))

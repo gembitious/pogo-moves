@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
-import { isLeague, loadRankings, type League, type Rankings } from '@/lib/rankings'
+import { isLeague, type League } from '@/lib/leagues'
+import { loadRankings, type Rankings } from '@/lib/rankings'
 
 const LEAGUE_KEY = 'pogo-league' // shared across pages so the choice sticks
 

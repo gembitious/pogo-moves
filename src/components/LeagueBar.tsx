@@ -1,5 +1,5 @@
 /** @jsxImportSource preact */
-import { LEAGUES, type League } from '@/lib/rankings'
+import { LEAGUES, type League } from '@/lib/leagues'
 
 // GL / UL / ML switch.
 export function LeagueBar({ league, onPick }: { league: League; onPick: (l: League) => void }) {

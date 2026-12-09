@@ -1,10 +1,10 @@
 // Map a PokeMiners pogo_assets sprite filename to our destination name, shared by
-// the offline copy tool (build-pokemon-images.mjs) and the network fetcher
-// (fetch-pokemon-images.mjs).
+// the offline copy tool (build-pokemon-images.ts) and the network fetcher
+// (fetch-pokemon-images.ts).
 //
 // Source names: "pm0006.icon.png" (base) | "pm0006.fMEGA.icon.png" (form).
 // Dest names:   "{dex}.png" | "{dex}_{form}.png" with UNPADDED dex so they match
-// what build-pokemon-index.mjs looks up (String(dex), `${dex}_${form}`).
+// what build-pokemon-index.ts looks up (String(dex), `${dex}_${form}`).
 
 // Dexes whose alternate form sprite we also keep (non-`f` form tokens).
 export const HAS_ANOTHER_FORM = new Set([
@@ -18,7 +18,7 @@ export const EXCLUDED = [
 ]
 
 // Returns the dest filename ("6.png" / "100_hisuian.png") or null to skip.
-export function spriteDest(file) {
+export function spriteDest(file: string): string | null {
   if (!/^pm\d+\..+\.png$/i.test(file)) return null
   const parts = file.split('.')
   const dex = Number(parts[0].replace(/^pm/i, ''))

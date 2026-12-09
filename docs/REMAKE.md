@@ -83,5 +83,5 @@ scripts/                   # check-data, build-data (데이터 파이프라인)
 
 ## 시즌 데이터 업데이트
 
-`scripts/build-data.mjs`로 원천 GameMaster에서 `moves.json`을 갱신할 수 있습니다
+`scripts/build-data.ts`로 원천 GameMaster에서 `moves.json`을 갱신할 수 있습니다
 (한국어 이름은 보존). 자세한 사용법은 README의 "데이터 파이프라인" 참고.
