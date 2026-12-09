@@ -14,6 +14,7 @@ import { MoveRow } from './MoveRow'
 import { PokeSprite } from './PokeSprite'
 import { TypeBadge } from './TypeBadge'
 import { TypeIcon } from './TypeIcon'
+import './PokemonCompare.css'
 
 interface Props {
   a: PokemonEntry

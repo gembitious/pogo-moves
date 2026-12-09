@@ -1,0 +1,126 @@
+/* ---- move explorer: toolbar, type filter, legend ------------------------ */
+.explorer {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toolbar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.type-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 14px;
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 500;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition:
+    opacity 0.15s ease,
+    transform 0.1s ease;
+}
+
+.type-btn:hover {
+  transform: translateY(-1px);
+}
+
+.type-btn img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.type-btn.all {
+  background: var(--gray-7);
+}
+
+.type-btn.mode {
+  background: var(--surface);
+  border: 1px solid var(--tertiary);
+}
+
+/* ---- iso-curve legend (its own row, never over the chips) -------------- */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 12px;
+  color: var(--gray-1);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* the selected Pokémon pill (its moves are highlighted in the chart/list) */
+.poke-sel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 6px 0 8px;
+  border: 1px solid var(--tertiary);
+  border-radius: 15px;
+  background: var(--surface);
+  max-width: 62vw;
+}
+.poke-sel-name {
+  max-width: 150px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.poke-sel-x {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff1a;
+  color: var(--white);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.poke-sel-x:hover {
+  background: #ffffff33;
+}
+
+@media (max-width: 640px) {
+  /* icon-only type buttons to keep the filter bar short */
+  .type-btn {
+    padding: 0 7px;
+  }
+  .type-btn-label {
+    display: none;
+  }
+  .type-btn img {
+    width: 20px;
+    height: 20px;
+  }
+}

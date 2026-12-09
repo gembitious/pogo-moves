@@ -1,0 +1,85 @@
+/* ---- pokemon / move search box + results dropdown ----------------------- */
+.poke-search {
+  position: relative;
+  align-self: flex-start;
+}
+
+.poke-input {
+  width: 220px;
+  max-width: 62vw;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--tertiary);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--white);
+  font-size: 13px;
+}
+.poke-input::placeholder {
+  color: #ffffff80;
+}
+
+.poke-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 50;
+  width: 240px;
+  max-width: 72vw;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 10px;
+  background: #0a2c3af7;
+  border: 1px solid var(--secondary);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.poke-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--white);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.poke-result:hover,
+.poke-result.active {
+  background: #ffffff14;
+}
+.ps-move-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px #00000033;
+}
+.ps-kind {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #ffffff14;
+  color: var(--gray-1);
+  font-size: 10px;
+}
+
+.poke-noresult {
+  padding: 8px;
+  color: var(--gray-1);
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* page-level variant: the search is the page's main control, so it spans the row */
+.dex-search {
+  align-self: stretch;
+}
+.dex-search .poke-input {
+  width: 100%;
+  max-width: 360px;
+}

@@ -13,6 +13,7 @@ import { LoadError } from './LoadError'
 import { PokeCard } from './PokeCard'
 import { PokemonSearch, type MoveOption } from './PokemonSearch'
 import { TypeIcon } from './TypeIcon'
+import './MovePage.css'
 
 interface Props {
   locale: Locale

@@ -4,6 +4,7 @@ import { TYPE_COLORS, type PokemonType } from '@/lib/types'
 import { localName, type Dictionary, type Locale } from '@/lib/i18n'
 import type { PokemonEntry } from '@/lib/pokemonIndex'
 import { PokeSprite } from './PokeSprite'
+import './PokemonSearch.css'
 
 export interface MoveOption {
   id: string

@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks'
 import { TYPE_COLORS } from '@/lib/types'
 import type { PokemonEntry } from '@/lib/pokemonIndex'
 import { asset } from '@/lib/routes'
+import './PokeSprite.css'
 
 // Pokémon sprite with a type-colored {dex} placeholder when the image is
 // missing or fails to load.

@@ -18,6 +18,7 @@ import { LoadError } from './LoadError'
 import { MoveRow } from './MoveRow'
 import { TypeBadge } from './TypeBadge'
 import { TypeIcon } from './TypeIcon'
+import './PokemonExplorer.css'
 
 interface Props {
   locale: Locale

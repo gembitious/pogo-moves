@@ -3,6 +3,7 @@ import { localName, type Locale } from '@/lib/i18n'
 import type { PokemonEntry } from '@/lib/pokemonIndex'
 import { pokemonHref } from '@/lib/routes'
 import { PokeSprite } from './PokeSprite'
+import './PokeCard.css'
 
 // Sprite + name tile linking to the species' page (optionally with a league score).
 export function PokeCard({ mon, locale, score }: { mon: PokemonEntry; locale: Locale; score?: number }) {

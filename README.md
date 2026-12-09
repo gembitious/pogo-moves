@@ -2,7 +2,7 @@
 
 고 배틀리그(GO Battle League)를 위한 포켓몬 GO 도구 모음. 한국어 / English.
 
-배틀 시뮬레이터가 아니라, **공개 공식으로 직접 계산**하는 가벼운(전송 JS 페이지당 ~15–18KB gzip)
+배틀 시뮬레이터가 아니라, **공개 공식으로 직접 계산**하는 가벼운(페이지당 코드 JS ~14–20KB gzip)
 한국어 친화 도구입니다 — 기술 데이터 시각화에 더해 IV 랭크·데미지·브레이크포인트·팀 약점까지.
 
 ## 기능
@@ -40,8 +40,11 @@ pvpoke 같은 배틀 엔진을 흉내내지 않고, 표준 공개 공식으로 *
 
 - [Astro](https://astro.build) (정적 생성, islands 아키텍처)
 - 인터랙티브 뷰는 [Preact](https://preactjs.com) islands · 순수 CSS (프레임워크 없음)
-- 전송 JS ≈ 페이지당 15–18KB gzip(preact 런타임 포함), 가장 큰 island(포켓몬) ~6.3KB gz
-- PWA(오프라인 service worker) · 한국어/English · `vitest` 단위 테스트
+- 전송량(gzip): 코드 JS 페이지당 14–20KB(preact 런타임 포함, 가장 큰 island는 차트 ~7.3KB) +
+  무브 데이터 청크 12KB(차트·기술·포켓몬 페이지가 공유, 한 번 받으면 캐시) · HTML+CSS 7–10KB
+- CSS는 컴포넌트 옆에 두고(`components/<Name>.css`) 그 컴포넌트가 import → 페이지는 자기가
+  쓰는 스타일만 받습니다(전역은 `styles/global.css`의 토큰·리셋·셸뿐)
+- PWA(오프라인 service worker) · 한국어/English · `vitest` 단위 테스트 · Playwright 스모크(e2e)
 
 ## 개발
 
@@ -52,8 +55,12 @@ npm run build      # 정적 빌드 -> dist/
 npm run preview    # 빌드 결과 미리보기
 npm run check      # 타입 체크 (astro check)
 npm test           # 단위 테스트 (vitest)
+npm run e2e        # 브라우저 스모크 테스트 (Playwright — 먼저 npm run build)
 npm run check-data # 데이터 무결성 검사
 ```
+
+e2e는 빌드된 `dist/`를 `astro preview`로 띄워 데스크톱·터치(모바일) 두 프로필로 URL 상태 복원,
+검색, 차트 줌/클러스터, 내비게이션을 확인합니다. 처음 한 번 `npx playwright install chromium` 필요.
 
 ## 구조
 
@@ -62,27 +69,40 @@ src/
   data/
     moves.json        # 기술 데이터 (원시 스탯만 — 파생값은 계산)
     i18n/{ko,en}.json # UI 문자열 + 타입명 (단일 출처)
-  lib/
-    formulas.ts          # 원시 스탯 -> dpt/ept/dpe/dps + 무브 카운트
+  lib/                   # 순수 로직 (DOM·프레임워크 의존 없음, *.test.ts 동반)
+    formulas.ts          # 원시 스탯 -> dpt/ept/dpe/dps + 무브 카운트, 무브 타입 정의
     damage.ts            # 정확한 PvP 데미지·브레이크포인트 공식
-    ivRank.ts, cpm.ts    # IV 랭킹·CMP·검색 문자열 / CP Multiplier 표
+    ivRank.ts, cpm.ts    # IV 랭킹·CMP·검색 문자열 / CP Multiplier 표(생성물)
     teamCoverage.ts      # 팀 약점·공격 커버리지 (상성 기반)
-    typeEffectiveness.ts # canonical 상성 관계 -> 18×18 매트릭스
+    typeEffectiveness.ts # canonical 상성 관계 -> 18×18 매트릭스, 배율 상수
+    moves.ts             # moves.json 로드 + id 조회 (island들이 공유하는 데이터 청크)
+    moveStats.ts         # 무브 스탯 읽기 문구 (툴팁·패널·행 공용)
     chartConfig.ts, moveChart.ts  # 차트 축/등고선 / 무브→점 매핑
-    rankings.ts          # pvpoke 리그 랭킹 lazy 로더
+    chartLayout.ts       # 차트 기하: 투영·줌 클램프·클러스터링·라벨 배치
+    leagues.ts, rankings.ts       # 리그 정의·CP 캡 / pvpoke 리그 랭킹 lazy 로더
     pokemonIndex.ts      # 슬림 포켓몬 인덱스/역인덱스 lazy 로더 (public/data)
-    urlState.ts, moves.ts, i18n.ts, types.ts
-  components/
-    MoveExplorer.tsx     # 필터 + SVG 산점도 + 클러스터 글리프 + 무브↔포켓몬 (island)
-    PokemonExplorer.tsx  # 포켓몬 페이지 (island) — 비교·IV·무브카운트·그림자 통합
+    routes.ts, pages.ts  # 에셋·페이지 링크 / 페이지 목록(내비·사이트맵 공용)
+    urlState.ts, i18n.ts, types.ts
+  hooks/
+    usePokemonIndex.ts, useLeague.ts   # 인덱스 lazy 로드 / 리그 선택 + 랭킹
+    useZoomPan.ts, useElementSize.ts   # 차트 휠·드래그·핀치 / 컨테이너 크기
+  components/            # 각 컴포넌트의 스타일은 같은 이름의 .css
+    MoveExplorer.tsx     # 차트 페이지 island: 필터·모드·포켓몬 하이라이트 상태
+    MoveChart.tsx        # SVG 산점도 + 클러스터 글리프/팝오버
+    MoveList.tsx, MovePanel.tsx   # 목록 뷰(정렬·비교) / 무브→포켓몬 패널
+    PokemonExplorer.tsx  # 포켓몬 페이지 island — 비교·IV·무브카운트·그림자 통합
     PokemonCompare.tsx   # 2종 비교 + 브레이크포인트
     IvChecker.tsx, TeamCoverage.tsx, MovePage.tsx
-    MoveList.tsx, MovePanel.tsx, PokemonSearch.tsx, PokeSprite.tsx
+    PokemonSearch.tsx, PokeCard.tsx, PokeSprite.tsx, MoveRow.tsx
+    TypeBadge.tsx, TypeIcon.tsx, LeagueBar.tsx, LoadError.tsx
     TypeChart.astro      # 상성표 (서버 렌더, JS 0)
     Nav.astro
   layouts/Base.astro     # 메타/OG · PWA · service worker 등록
+  styles/global.css      # 토큰·리셋·페이지 셸 (나머지 CSS는 컴포넌트 옆)
   pages/[lang]/          # /ko, /en · index(=charged), fast, move, pokemon, team, type
   pages/sitemap.xml.ts
+e2e/                     # Playwright 스모크 테스트
+test/                    # 데이터 검증기 테스트 (커밋된 데이터 포함)
 scripts/                                 # 데이터 파이프라인 (TypeScript, `node`로 직접 실행)
   build-data.ts                          # GAME_MASTER -> moves.json 스탯 갱신 (시즌 파이프라인)
   build-pokemon-index.ts                 # pvpoke 로스터 -> 슬림 인덱스/역인덱스 (drift 리포트)

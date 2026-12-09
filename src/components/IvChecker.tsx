@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Dictionary } from '@/lib/i18n'
 import type { League } from '@/lib/leagues'
 import { cmpVs, findSpread, rankSpreads, searchString, type IvSpread } from '@/lib/ivRank'
+import './IvChecker.css'
 
 interface Props {
   base: { atk: number; def: number; hp: number }

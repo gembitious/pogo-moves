@@ -5,6 +5,7 @@ import { fmt, type Dictionary, type Locale } from '@/lib/i18n'
 import type { PokemonEntry } from '@/lib/pokemonIndex'
 import { LoadError } from './LoadError'
 import { PokeCard } from './PokeCard'
+import './MovePanel.css'
 
 interface Props {
   point: { type: PokemonType; label: string; lines: string[] }

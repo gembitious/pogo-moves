@@ -3,6 +3,7 @@ import { useMemo, useState } from 'preact/hooks'
 import type { Dictionary } from '@/lib/i18n'
 import type { Point } from '@/lib/moveChart'
 import { TypeIcon } from './TypeIcon'
+import './MoveList.css'
 
 type SortKey = 'name' | 'type' | 'power' | 'x' | 'y'
 

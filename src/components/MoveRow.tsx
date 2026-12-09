@@ -4,6 +4,7 @@ import { statSummary, type MoveRef } from '@/lib/moveStats'
 import { chartHref } from '@/lib/routes'
 import { TYPE_COLORS } from '@/lib/types'
 import { TypeIcon } from './TypeIcon'
+import './MoveRow.css'
 
 type Props = MoveRef & {
   locale: Locale

@@ -18,6 +18,7 @@ import { MovePanel } from './MovePanel'
 import { PokeSprite } from './PokeSprite'
 import { PokemonSearch } from './PokemonSearch'
 import { TypeIcon } from './TypeIcon'
+import './MoveExplorer.css'
 
 interface Props {
   category: MoveCategory

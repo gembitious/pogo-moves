@@ -10,6 +10,7 @@ import { LoadError } from './LoadError'
 import { PokeSprite } from './PokeSprite'
 import { PokemonSearch } from './PokemonSearch'
 import { TypeIcon } from './TypeIcon'
+import './TeamCoverage.css'
 
 const MAX_TEAM = 6
 

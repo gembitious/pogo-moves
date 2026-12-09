@@ -16,6 +16,7 @@ import {
 import type { Dictionary, Locale } from '@/lib/i18n'
 import type { Point } from '@/lib/moveChart'
 import type { ZoomPan } from '@/hooks/useZoomPan'
+import './MoveChart.css'
 
 interface Props {
   points: Point[]
