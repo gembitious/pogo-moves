@@ -4,6 +4,7 @@
 // The shapes mirror the app's own types: MoveDataset, PokemonEntry, Rankings.
 import type { MoveDataset } from '../../src/lib/formulas.ts'
 import { POKEMON_TYPES } from '../../src/lib/types.ts'
+import type { SpeciesLayer } from './species.ts'
 
 const TYPES = new Set<unknown>(POKEMON_TYPES)
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -118,6 +119,22 @@ export function validatePokemonIndex(list: unknown, reverse: unknown, moveIds: S
     for (const id of Array.isArray(users) ? users : []) want(ids.has(id), `move-pokemon:${move}`, `dangling species "${id}"`)
   }
   want(JSON.stringify(reverse) === JSON.stringify(expected), 'move-pokemon', 'is out of sync with pokemon-index (rebuild both)')
+  return problems
+}
+
+// Does the index still match the local files its names and sprites are derived from?
+// A Korean name or a sprite added without rebuilding the index shows up here. (Which
+// species learn a newly added move is only known upstream, so that needs a rebuild.)
+export function validateIndexFreshness(list: unknown, layer: Pick<SpeciesLayer, 'name' | 'sprite'>): string[] {
+  const { problems, want } = checker()
+  if (!Array.isArray(list)) return problems
+  for (const p of list) {
+    if (!record(p) || !text(p.nameEn) || !Number.isInteger(p.dex)) continue // validatePokemonIndex reports these
+    const name = layer.name(p.dex, p.nameEn)
+    const sprite = layer.sprite(p.dex, p.nameEn)
+    want(p.name === name, p.id, `stale name "${p.name}" (the name tables say "${name}")`)
+    want(p.sprite === sprite, p.id, `stale sprite ${p.sprite} (the sprite folder says ${sprite})`)
+  }
   return problems
 }
 

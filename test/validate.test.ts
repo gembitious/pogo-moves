@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { LEAGUES } from '@/lib/leagues'
 import type { PokemonEntry } from '@/lib/pokemonIndex'
-import { moveIdsOf, validateMoves, validatePokemonIndex, validateRankings, validateRoster } from '../scripts/lib/validate.ts'
+import { moveIdsOf, validateIndexFreshness, validateMoves, validatePokemonIndex, validateRankings, validateRoster } from '../scripts/lib/validate.ts'
 
 const read = (p: string) => JSON.parse(readFileSync(resolve(process.cwd(), p), 'utf8'))
 const moves = read('src/data/moves.json')
@@ -129,5 +129,36 @@ describe('validateRoster (pvpoke gamemaster)', () => {
       'bulbasaur: fastMoves/chargedMoves must be arrays',
       'x: bad types ["gas"]',
     ])
+  })
+})
+
+describe('validateIndexFreshness', () => {
+  // A layer that agrees with the entries as written, except where a test overrides it.
+  const layer = (over: { name?: Record<string, string>; sprite?: Record<number, string | null> } = {}) => {
+    const byName = new Map(list.map((p) => [`${p.dex}|${p.nameEn}`, p]))
+    const of = (dex: number, nameEn: string) => byName.get(`${dex}|${nameEn}`)!
+    return {
+      name: (dex: number, nameEn: string) => over.name?.[nameEn] ?? of(dex, nameEn).name,
+      sprite: (dex: number, nameEn: string) => (over.sprite && dex in over.sprite ? over.sprite[dex] : of(dex, nameEn).sprite),
+    }
+  }
+  it('accepts an index that matches its name tables and sprite folder', () => {
+    expect(validateIndexFreshness(list, layer())).toEqual([])
+  })
+  it('flags a name changed in the tables after the index was built', () => {
+    const p = list[0]
+    const problems = validateIndexFreshness(list, layer({ name: { [p.nameEn]: '새이름' } }))
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain(`${p.id}: stale name`)
+  })
+  it('flags a sprite added or removed after the index was built', () => {
+    const p = list[0]
+    const sameDex = list.filter((q) => q.dex === p.dex).length
+    expect(validateIndexFreshness(list, layer({ sprite: { [p.dex]: null } })).length).toBeGreaterThan(0)
+    expect(validateIndexFreshness(list, layer({ sprite: { [p.dex]: 'images/pokemon/new.png' } }))).toHaveLength(sameDex)
+  })
+  it('leaves malformed entries to validatePokemonIndex', () => {
+    expect(validateIndexFreshness([null, { id: 'x' }], layer())).toEqual([])
+    expect(validateIndexFreshness({}, layer())).toEqual([])
   })
 })

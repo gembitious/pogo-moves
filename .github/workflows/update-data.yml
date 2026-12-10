@@ -57,7 +57,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: npm run fetch-images
-      - run: npm run build-pokemon-index # public/data indexes from the pvpoke roster (after sprites, so they're indexed)
+      - run: npm run build-pokemon-index -- --write # public/data indexes from the pvpoke roster (after sprites, so they're indexed)
       - run: npm run build-rankings # pvpoke league rankings (GL/UL/ML)
 
       # ---- verify the refreshed data before it is allowed to merge ----

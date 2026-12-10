@@ -143,10 +143,12 @@ scripts/                                 # 데이터 파이프라인 (TypeScript
 ```bash
 npm run build-data             # 비교만 — 변경/신규/미매핑 리포트 출력
 npm run build-data -- --write  # moves.json 갱신
-npm run build-pokemon-index    # pvpoke 로스터 -> public/data/pokemon-index.json + move-pokemon.json
+npm run build-pokemon-index             # 비교만 — pvpoke 로스터 대비 추가/제거/변경 종 리포트
+npm run build-pokemon-index -- --write  # public/data/pokemon-index.json + move-pokemon.json 갱신
+npm run build-pokemon-index -- --local --write  # 다운로드 없이 한글명·스프라이트·기술 목록만 다시 반영
 npm run build-rankings         # pvpoke 리그 랭킹(GL/UL/ML) -> public/data/rankings-*.json
 npm run build-cpm              # PokeMiners 게임마스터 CPM 표 -> src/lib/cpm.ts
-npm run check-data             # 스키마 검증 (커밋된 데이터 전부)
+npm run check-data             # 스키마 + 인덱스 최신 여부 검증 (커밋된 데이터 전부)
 ```
 
 스크립트는 TypeScript이고 빌드 단계 없이 `node scripts/<이름>.ts`로 실행됩니다(Node의 타입
@@ -154,6 +156,7 @@ npm run check-data             # 스키마 검증 (커밋된 데이터 전부)
 상수(`LEAGUES`·`CP_CAPS`·`POKEMON_TYPES`)를 `src/lib`에서 그대로 가져다 쓰므로, 데이터 형식이
 바뀌면 생성하는 쪽과 읽는 쪽이 `npm run check` 한 번에 같이 걸립니다. 형식 검증은
 `scripts/lib/validate.ts` 한 곳에 있고, 빌더는 쓰기 전에, `check-data`는 CI에서 같은 검증기를 씁니다.
+Node 버전은 `package.json`의 `engines`와 `.nvmrc`에도 적혀 있습니다.
 
 - 스탯(power·energy·turn·duration·damageWindow·buffs)을 GAME_MASTER에서 재생성
 - `name`(한국어)·`nameEn`·로스터는 기존 `moves.json`에서 보존
@@ -172,7 +175,7 @@ npm run check-data             # 스키마 검증 (커밋된 데이터 전부)
 연동이 프로덕션 배포를 트리거합니다.
 
 1. 갱신: `build-data`(무브 스탯) · `build-cpm`(CPM 표) · `fetch-images`(누락 스프라이트, best-effort) ·
-   `build-pokemon-index`(pvpoke 로스터 → 인덱스) · `build-rankings`(리그 랭킹)
+   `build-pokemon-index -- --write`(pvpoke 로스터 → 인덱스) · `build-rankings`(리그 랭킹)
 2. 검증: `guard-data`(규모) · `check-data`(스키마) · `check`(타입) · `test` · `build` — **모두 통과해야 머지**
 3. PR: `data/auto-refresh` 브랜치로 열고, 본문에 `scripts/data-change-summary.ts`가 만든
    **실제 변경 요약**(신규/제거 종, 그림자 적격 수, 기술셋 변경, 한글명 없는 종, 미매핑 무브, 랭킹 증감)을 기재
@@ -212,7 +215,7 @@ npm run check-data             # 스키마 검증 (커밋된 데이터 전부)
 ## 기술 ↔ 포켓몬
 
 pvpoke gamemaster의 로스터를 받아 슬림 인덱스로 가공합니다
-(`npm run build-pokemon-index` → `public/data/pokemon-index.json` + 역인덱스
+(`npm run build-pokemon-index -- --write` → `public/data/pokemon-index.json` + 역인덱스
 `move-pokemon.json`, lazy-fetch). 원본 로스터(1.4MB)는 저장소에 두지 않고, 앱이 실제로 읽는
 이 두 파일만 커밋합니다. 이를 통해:
 
@@ -223,7 +226,16 @@ pvpoke gamemaster의 로스터를 받아 슬림 인덱스로 가공합니다
 한글명은 `scripts/data/species-i18n.csv`(PokeAPI 사본, 1025종) + `species-ko-extra.json`(그보다 새로운 종의
 override)에서 옵니다. 갱신 방법은 `scripts/data/README.md` 참고.
 인덱스는 발매된 비그림자 종만 담고, 실행할 때마다 이전 인덱스 대비 추가/제거/변경 종을 리포트합니다
-(주간 자동화 포함). 한글명·스프라이트·`moves.json`을 고친 뒤에도 같은 명령으로 재생성합니다.
+(주간 자동화 포함). `--write` 없이는 비교만 합니다.
+
+인덱스는 배포 빌드에서 다시 만들지 않으므로, 인덱스에 들어가는 것을 고쳤으면 인덱스도 같이 커밋해야 합니다:
+
+- **한글명·스프라이트를 고쳤거나 `moves.json`에서 기술을 뺐을 때**: `npm run build-pokemon-index -- --local --write`.
+  네트워크 없이 커밋된 로스터에 그 변경만 다시 반영합니다(pvpoke의 다른 변경이 섞이지 않음).
+  빠뜨리면 `check-data`(CI)가 "stale name/sprite"로 막습니다.
+- **`moves.json`에 기술을 추가했을 때**: `npm run build-pokemon-index -- --write`(pvpoke 다운로드).
+  새 기술을 누가 배우는지는 pvpoke 로스터에만 있어서 오프라인으로는 알 수 없고, `check-data`도
+  이 누락은 잡지 못합니다 — 빠뜨리면 다음 주간 갱신 때까지 그 기술의 "사용 포켓몬"이 비어 보입니다.
 
 ### 스프라이트 갱신
 
@@ -235,7 +247,7 @@ PokeMiners API/CDN이 막혀 있습니다):
 npm run fetch-images           # 폴더 자동 탐색 → raw에서 누락분만 다운로드 (클론 불필요)
 npm run fetch-images -- --dry  # 다운로드 없이 탐색/대상 미리보기
 GH_TOKEN=<token> npm run fetch-images   # rate limit 시 (60 → 5000/hr)
-npm run build-pokemon-index    # 받은 뒤 인덱스 재생성 (보유/누락 수 리포트)
+npm run build-pokemon-index -- --local --write   # 받은 뒤 인덱스에 반영 (보유/누락 수 리포트)
 ```
 
 오프라인(클론 보유 시): `npm run build-images -- <pogo_assets 스프라이트 폴더>`.

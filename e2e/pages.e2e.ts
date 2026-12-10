@@ -68,6 +68,47 @@ test.describe('move page', () => {
     await expect(page.locator('.mv-detail h2')).toHaveText('Acid Spray')
     expect(param(page.url(), 'm')).toBe('acid_spray')
   })
+
+  test('a failed rankings load shows a retry that recovers', async ({ page }) => {
+    let fail = true
+    await page.route('**/data/rankings-gl.json', (route) => (fail ? route.abort() : route.continue()))
+    await page.goto('/ko/move?m=counter')
+    const picks = page.locator('.mv-sec').nth(1)
+    await expect(picks.locator('.retry-btn')).toBeVisible()
+    fail = false
+    await picks.locator('.retry-btn').click()
+    await expect(picks.locator('.poke-card').first()).toBeVisible()
+    await expect(picks.locator('.retry-btn')).toHaveCount(0)
+  })
+})
+
+test.describe('blocked storage', () => {
+  // Browsers that block site data throw on every localStorage access.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const blocked = () => {
+        throw new DOMException('storage is blocked', 'SecurityError')
+      }
+      Storage.prototype.getItem = blocked
+      Storage.prototype.setItem = blocked
+      Storage.prototype.removeItem = blocked
+    })
+  })
+
+  test('a selection still reaches the URL', async ({ page }) => {
+    await page.goto('/ko/pokemon')
+    await page.locator('.poke-input').fill('이상해씨')
+    await page.getByRole('option', { name: /이상해씨/ }).first().click()
+    await expect(page.locator('.dex-name')).toContainText('이상해씨')
+    expect(param(page.url(), 'p')).toBe('bulbasaur')
+  })
+
+  test('the league can still be switched', async ({ page }) => {
+    await page.goto('/ko/move?m=counter')
+    await page.getByRole('button', { name: 'UL', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'UL', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.mv-sec').nth(1).locator('.poke-card').first()).toBeVisible()
+  })
 })
 
 test.describe('team page', () => {

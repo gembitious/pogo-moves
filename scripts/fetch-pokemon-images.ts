@@ -7,7 +7,8 @@
 //   node scripts/fetch-pokemon-images.ts --all     # (re)download everything
 //   GH_TOKEN=<token> node scripts/fetch-pokemon-images.ts   # 5000/hr instead of 60/hr
 //
-// After fetching, regenerate the index: npm run build-pokemon-index
+// After fetching, bring the index's sprite paths up to date:
+//   npm run build-pokemon-index -- --local --write
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { SPRITES_DIR, abs } from './lib/files.ts'
@@ -92,7 +93,7 @@ async function main() {
     }
   }
   console.log(`done: ${got} downloaded, ${fail} failed, ${have.size} already present`)
-  console.log('next: npm run build-pokemon-index')
+  console.log('next: npm run build-pokemon-index -- --local --write')
 }
 
 main().catch((e: Error) => {

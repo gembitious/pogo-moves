@@ -23,7 +23,7 @@ interface Props {
 export default function MovePage({ locale, dict }: Props) {
   const [sel, setSel] = useState<MoveRef | null>(null)
   const { index, error, request } = usePokemonIndex()
-  const { league, ranks, pickLeague } = useLeague()
+  const { league, ranks, ranksError, retryRanks, pickLeague } = useLeague()
 
   const name = (m: { name: string; nameEn: string }) => localName(locale, m)
 
@@ -126,7 +126,11 @@ export default function MovePage({ locale, dict }: Props) {
               <LeagueBar league={league} onPick={pickLeague} />
             </div>
             {!ranks ? (
-              <div class="mv-msg">{dict.panel.loading}</div>
+              ranksError ? (
+                <LoadError dict={dict} onRetry={retryRanks} />
+              ) : (
+                <div class="mv-msg">{dict.panel.loading}</div>
+              )
             ) : recFor && recFor.length > 0 ? (
               <div class="poke-grid scroll-hidden">
                 {recFor.map(({ mon, score }) => (

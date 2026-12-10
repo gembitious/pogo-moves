@@ -297,7 +297,8 @@ async function main() {
   if (hasFlag('--write')) {
     assertValid('moves', validateMoves(result))
     writeText(MOVES, JSON.stringify(result, null, 2) + '\n')
-    console.log(`\nwrote ${MOVES}`)
+    // New moves reach the species that learn them only through an index rebuild.
+    console.log(`\nwrote ${MOVES}${added.length ? ' — moves were added, next: npm run build-pokemon-index -- --write' : ''}`)
   } else {
     console.log('\n(compare only — pass --write to update moves.json)')
   }

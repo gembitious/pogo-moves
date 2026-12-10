@@ -25,7 +25,7 @@ veekun 원본은 1010종(8세대)에서 멈춰 있어, `species-i18n.csv`는 계
 
 ## 포켓몬 인덱스 (데이터 레이어)
 
-`scripts/build-pokemon-index.ts`가 pvpoke gamemaster(네트워크, 또는 `--source <파일>`) +
+`scripts/build-pokemon-index.ts --write`가 pvpoke gamemaster(네트워크, 또는 `--source <파일>`) +
 `moves.json` + `species-i18n.csv`(+ `species-ko-extra.json` override) + 보유 스프라이트를 합쳐
 클라이언트용 슬림 인덱스를 생성합니다 (커밋 대상, lazy-fetch용):
 
@@ -37,7 +37,7 @@ PokeAPI 원본으로 다시 받습니다 — 무가공 사본이라 그대로 �
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv \
-  -o scripts/data/species-i18n.csv && npm run build-pokemon-index
+  -o scripts/data/species-i18n.csv && npm run build-pokemon-index -- --local --write
 ```
 
 (raw.githubusercontent.com은 이 클라우드 환경에서도 접근 가능, pokeapi.co API는 403.)
@@ -56,7 +56,7 @@ pogo_assets로 보충).
 
 둘 다 `pm####.icon.png`→`{dex}.png`, `pm####.f{FORM}.icon.png`→`{dex}_{form}.png`로 저장
 (공유 규칙 `scripts/lib/pokeminers-sprites.ts`, 메가·연도 코스튬 제외). 받은 뒤 반드시
-`npm run build-pokemon-index`로 인덱스를 재생성하세요.
+`npm run build-pokemon-index -- --local --write`로 인덱스에 반영하세요(빠뜨리면 `check-data`가 막습니다).
 
 > PokéAPI(이름·스프라이트)와 jsDelivr는 이 클라우드 환경에서 차단(403/allowlist)이라
 > PokeMiners raw만 사용합니다.
