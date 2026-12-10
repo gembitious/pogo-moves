@@ -7,7 +7,7 @@ export function LoadError({ dict, onRetry, class: className = 'dex-empty' }: { d
   return (
     <div class={className}>
       {dict.common.error}{' '}
-      <button class="retry-btn" onClick={onRetry}>
+      <button type="button" class="retry-btn btn" onClick={onRetry}>
         {dict.common.retry}
       </button>
     </div>

@@ -1,68 +1,149 @@
 /* ---- pokemon page ------------------------------------------------------ */
+/* Flat, like the rest of the site (tokens in global.css, controls in
+   controls.css): regions are split by var(--line) hairlines and space, never by
+   boxes, tints or shadows. */
 .dex {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-height: 0;
+  flex: 1 0 auto;
 }
 
-.dex-clear {
-  margin-left: 8px;
-  width: 24px;
-  height: 24px;
-  border: none;
-  border-radius: 50%;
-  background: #ffffff14;
-  color: var(--white);
-  font-size: 15px;
-  line-height: 1;
-  vertical-align: middle;
-  cursor: pointer;
-}
-.dex-clear:hover {
-  background: #ffffff2b;
-}
-
-.dex-card {
+/* One column (phones, tablets, narrow windows): the summary, then the moves. */
+.dex-cols,
+.dex-sum,
+.dex-main {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22px;
+  min-width: 0;
 }
 
+/* the move-column parts below lay themselves out by the column's own width */
+.dex-main {
+  container: dex-main / inline-size;
+}
+
+/* Wide screens: the summary in a fixed column, one hairline, the moves beside it.
+   The breakpoint is TWO_COLUMNS in PokemonExplorer.tsx (it orders the summary).
+   The columns don't stick: an open IV table makes the summary taller than the
+   screen, and a stuck column would hide its end. */
+@media (min-width: 960px) {
+  .dex-cols {
+    display: grid;
+    grid-template-columns: 398px minmax(0, 1fr); /* 370px of content + its padding */
+    align-items: stretch; /* the hairline runs the full height of the taller side */
+    gap: 0;
+  }
+  .dex-cols > :first-child {
+    padding-right: 28px;
+    border-right: 1px solid var(--line);
+  }
+  .dex-cols > :last-child {
+    padding-left: 28px;
+  }
+}
+
+.dex h3 {
+  margin: 0 0 8px;
+  color: var(--tertiary);
+  font-size: var(--fs-m);
+  font-weight: 700;
+}
+
+/* sprites on this page sit on the background, square-cornered, without a tile */
+.dex-card .poke-img {
+  background: transparent;
+}
+.dex-card .poke-img,
+.dex-card .poke-ph {
+  border-radius: var(--radius);
+}
+
+/* ---- name row, sprite, types, base stats ------------------------------- */
 .dex-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dex-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.dex-name {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.dex-num {
+  color: var(--mute);
+  font-size: var(--fs-m);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* pvpoke's rating — quiet text, so it reads as reference, not our own metric */
+.dex-score {
+  color: var(--ink);
+  font-size: var(--fs-m);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* attribution (pvpoke) on reference data */
+.dex-src-tag {
+  margin-left: 4px;
+  color: var(--mute);
+  font-size: var(--fs-s);
+  font-weight: 500;
+}
+.dex-actions {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.dex-clear {
+  width: var(--ctl-h);
+  padding: 0;
+  font-size: var(--fs-l);
+}
+
+.dex-body {
   display: flex;
   align-items: center;
   gap: 16px;
 }
-.dex-head .poke-img,
-.dex-head .poke-ph {
-  border-radius: 16px;
-  background: #ffffff12;
-}
 .dex-id {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
-}
-.dex-name {
-  font-size: 22px;
-  font-weight: 700;
-}
-.dex-num {
-  color: var(--tertiary);
-  font-size: 15px;
-  font-weight: 500;
 }
 .dex-types {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+/* shadow-eligible: a plain tag, not a type, so not a round pill */
+.dex-shadow {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid #a77bc0;
+  border-radius: var(--radius);
+  color: #d9b8ea;
+  font-size: var(--fs-s);
+  font-weight: 600;
 }
 
 .dex-stats {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   max-width: 300px;
 }
 .dex-stat {
@@ -70,95 +151,77 @@
   grid-template-columns: 34px 1fr 32px;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--fs-s);
 }
 .dex-stat-k {
-  color: var(--gray-1);
+  color: var(--mute);
 }
 .dex-stat-v {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .dex-bar {
-  height: 7px;
-  border-radius: 4px;
-  background: #ffffff14;
-  overflow: hidden;
+  height: 6px;
+  background: var(--line);
 }
 .dex-bar-fill {
   display: block;
   height: 100%;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--secondary), var(--tertiary));
+  background: var(--tertiary);
 }
 
-.dex-moves {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 20px;
-}
-.dex-moves h3 {
-  margin: 0 0 8px;
-  font-size: 14px;
-  color: var(--tertiary);
-}
-
-@media (max-width: 640px) {
-  .dex-moves {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ---- pokemon page: matchups + evolution -------------------------------- */
+/* ---- weak / resist ----------------------------------------------------- */
 .dex-matchups {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+/* label, then the chips; a wrapped line of chips stays under the chips */
 .mu-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
+  align-items: flex-start;
+  gap: 8px;
 }
 .mu-label {
-  min-width: 42px;
-  font-size: 12px;
+  flex: none;
+  min-width: 48px;
+  font-size: var(--fs-s);
   font-weight: 600;
+  line-height: 24px;
+}
+.mu-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
 }
 .mu-label.weak {
-  color: #ef6f6c;
+  color: var(--bad);
 }
 .mu-label.resist {
-  color: var(--tertiary);
+  color: var(--mute);
 }
+/* type-coloured, so it keeps the pill shape of the type badges */
 .mu-chip {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  height: 22px;
-  padding: 0 7px 0 5px;
-  border-radius: 11px;
-  color: var(--white);
-  font-size: 11px;
+  height: 24px;
+  padding: 0 8px 0 5px;
+  border-radius: 12px;
+  font-size: var(--fs-s);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 .mu-chip img {
   display: block;
 }
 
-.dex-evo h3 {
-  margin: 0 0 8px;
-  font-size: 14px;
-  color: var(--tertiary);
-}
+/* ---- evolution --------------------------------------------------------- */
 .dex-evo-row {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   overflow-x: auto;
-  padding-bottom: 4px;
 }
 .dex-evo-member {
   flex: none;
@@ -166,113 +229,86 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  width: 64px;
-  padding: 4px;
-  border: 1px solid transparent;
-  border-radius: 10px;
+  width: 80px;
+  padding: 4px 2px 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
-  color: var(--gray-1);
-  font-size: 11px;
+  color: var(--mute);
+  font: inherit;
+  font-size: var(--fs-s);
   cursor: pointer;
 }
 .dex-evo-member .static-text {
   max-width: 100%;
 }
 .dex-evo-member:hover {
-  background: #ffffff0f;
+  color: var(--ink);
+  border-bottom-color: var(--ctl);
 }
-.dex-evo-member.current {
-  border-color: var(--secondary);
-  background: #ffffff0f;
-  color: var(--white);
+/* the species on screen: orange marks where you are, as in the nav */
+.dex-evo-member[aria-current='true'] {
+  border-bottom-color: var(--primary);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: default;
+}
+.dex-evo-member:focus-visible,
+.dex-mu-mon:focus-visible {
+  outline: 2px solid var(--tertiary);
+  outline-offset: -2px; /* inside: the scrolling row would clip it */
 }
 
-/* ---- league score + rankings ------------------------------------------- */
-/* pvpoke's rating — muted so it reads as reference context, not our headline metric */
-.dex-score {
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: #ffffff14;
-  border: 1px solid #ffffff24;
-  color: var(--gray-1);
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  vertical-align: middle;
-}
-/* small attribution tag (pvpoke) on reference data */
-.dex-src-tag {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  opacity: 0.55;
-  vertical-align: middle;
-}
+/* ---- show/hide buttons (IV rank, matchups) ----------------------------- */
+.dex-iv,
 .dex-mu-wrap {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 12px;
+}
+.dex-iv > .iv {
+  align-self: stretch;
+}
+.dex-toggle .dex-src-tag {
+  margin-left: 0;
+}
+.dex-caret {
+  color: var(--mute);
+  font-size: var(--fs-m);
 }
 
-.dex-mu {
+/* ---- moves: fast | charged, side by side when the column has room ------ */
+.dex-moves {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 20px;
 }
-.dex-mu h3 {
-  margin: 0 0 6px;
-  font-size: 14px;
-  color: var(--tertiary);
-}
-.dex-mu-row {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-}
-.dex-mu-mon {
-  flex: none;
-  padding: 2px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-}
-.dex-mu-mon:hover {
-  background: #ffffff0f;
-}
-@media (max-width: 640px) {
-  .dex-mu {
-    grid-template-columns: 1fr;
+@container dex-main (max-width: 639px) {
+  .dex-moves {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* ---- move count matrix (fast moves to fire each charged) --------------- */
-.dex-mc {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.dex-mc h3 {
-  margin: 0;
-  font-size: 14px;
-  color: var(--tertiary);
-}
 .dex-mc-wrap {
   overflow-x: auto;
 }
 table.mc {
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--fs-m);
 }
 table.mc th,
 table.mc td {
-  padding: 4px 8px;
+  padding: 5px 10px;
   text-align: center;
 }
-table.mc tbody tr:nth-child(even) {
-  background: #ffffff08;
+table.mc tbody tr {
+  border-top: 1px solid var(--line);
+}
+table.mc thead th {
+  padding-top: 0;
 }
 .mc-ic {
   display: inline-flex;
@@ -280,79 +316,52 @@ table.mc tbody tr:nth-child(even) {
   justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: var(--radius);
 }
 .mc-ic.sm {
   width: 22px;
   height: 22px;
 }
-.mc-cname {
+table.mc th.mc-cname {
   display: flex;
   align-items: center;
   gap: 6px;
-  max-width: 150px;
-  text-align: left !important;
+  max-width: 170px;
+  padding-left: 0;
+  text-align: left;
   font-weight: 500;
 }
 table.mc td.num {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  color: var(--white);
+  color: var(--ink);
 }
 
-/* ---- IV checker toggle / compare toggle / shadow badge ----------------- */
-.dex-iv {
+/* ---- pvpoke matchups --------------------------------------------------- */
+.dex-mu {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 20px;
+}
+@container dex-main (max-width: 559px) {
+  .dex-mu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.dex-mu-row {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  gap: 4px;
+  overflow-x: auto;
 }
-.dex-iv-toggle {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border: 1px solid var(--secondary);
-  border-radius: 14px;
+.dex-mu-mon {
+  flex: none;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
   background: transparent;
-  color: var(--tertiary);
-  font-size: 13px;
-  font-weight: 700;
   cursor: pointer;
 }
-.dex-iv-toggle[aria-expanded='true'] {
-  background: var(--secondary);
-  color: #06222e;
-}
-.dex-iv-caret {
-  font-size: 9px;
-}
-
-.dex-cmp-btn {
-  margin-left: 8px;
-  padding: 2px 10px;
-  border: 1px solid var(--secondary);
-  border-radius: 12px;
-  background: transparent;
-  color: var(--tertiary);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  vertical-align: middle;
-}
-.dex-cmp-btn[aria-pressed='true'] {
-  background: var(--secondary);
-  color: #06222e;
-}
-
-.dex-shadow {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 9px;
-  height: 26px;
-  border-radius: 13px;
-  background: #6b3f86;
-  color: #f3e6fb;
-  font-size: 12px;
-  font-weight: 700;
+.dex-mu-mon:hover {
+  border-color: var(--ctl);
 }

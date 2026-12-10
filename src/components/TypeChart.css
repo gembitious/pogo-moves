@@ -1,33 +1,43 @@
-/* ---- type chart -------------------------------------------------------- */
+/* ---- type chart --------------------------------------------------------
+   Readout on top, then the axis captions and the 18×18 matrix, then the legend.
+   Cells are flat tinted squares on a 1px lattice; ×1 cells stay blank so only the
+   matchups that change damage draw an icon. Heads (attacking rows, defending
+   columns) are buttons: they select a whole row / column (see the script). */
 .type-page {
+  --cell: 32px; /* data cell, desktop */
+  --head: 124px; /* row-head column, desktop */
+  --line-h: 22px; /* one readout line */
   flex: none;
+  align-self: flex-start; /* as wide as the matrix, left-aligned like every page */
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   align-items: flex-start;
 }
 
-.type-axis-top {
-  color: var(--tertiary);
+.type-axis-top,
+.type-axis-left {
+  color: var(--mute);
+  font-size: var(--fs-s);
   font-weight: 600;
-  font-size: 13px;
-  padding-left: 150px;
+}
+
+.type-axis-top {
+  padding-left: calc(var(--fs-s) + 8px + var(--head) + 2px);
 }
 
 .type-grid {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
 .type-axis-left {
   writing-mode: vertical-rl;
   text-align: center;
-  color: var(--tertiary);
-  font-weight: 600;
-  font-size: 13px;
-  padding-top: 54px;
+  padding-top: calc(var(--cell) + 8px);
 }
 
+/* ---- matrix ------------------------------------------------------------ */
 table.matrix {
   border-collapse: separate;
   border-spacing: 1px;
@@ -35,6 +45,7 @@ table.matrix {
 
 table.matrix th,
 table.matrix td {
+  padding: 0;
   text-align: center;
 }
 
@@ -42,6 +53,7 @@ table.matrix thead th {
   position: sticky;
   top: 0;
   z-index: 2;
+  height: calc(var(--cell) + 4px);
   background: var(--bg);
 }
 
@@ -49,90 +61,109 @@ table.matrix tbody th {
   position: sticky;
   left: 0;
   z-index: 1;
+  width: var(--head);
   background: var(--bg);
 }
 
-table.matrix thead th:first-child {
+table.matrix thead th.corner {
   z-index: 3;
-  width: 124px;
+}
+
+table.matrix td {
+  width: var(--cell);
+  height: var(--cell);
+  background: #8ecae60d; /* the lattice; a ×1 cell is just this */
+  cursor: pointer;
 }
 
 .cell-icon {
-  width: 32px;
-  height: 32px;
   display: block;
+  width: 24px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   margin: 0 auto;
 }
 
+thead .cell-icon {
+  width: 28px;
+}
+
+/* heads are plain buttons filling their header cell */
+.type-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+tbody .type-head {
+  justify-content: flex-start;
+}
+
+.type-head:focus-visible {
+  outline: 2px solid var(--tertiary);
+  outline-offset: -2px;
+}
+
+/* the row head is a type badge: the one place a round pill belongs */
 .row-label {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   width: 120px;
-  height: 30px;
+  height: 28px;
   padding: 0 8px;
-  border-radius: 15px;
-  color: var(--white);
-  font-size: 12px;
-  font-weight: 500;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  border-radius: 14px;
+  background: var(--tc);
+  color: var(--tt);
+  font-size: var(--fs-s);
+  font-weight: 600;
 }
 
 .row-label img {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
-/* ---- cross-highlight + legend ------------------------------------------ */
-.type-readout {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 30px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid #ffffff1f;
-  color: var(--gray-1);
-  font-size: 13px;
-  font-weight: 500;
+/* chosen head: an --ink ring around its badge / icon */
+.type-head[aria-pressed='true'] .row-label,
+thead .type-head[aria-pressed='true'] img {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
 }
-.type-readout.active {
-  border-color: var(--secondary);
-  color: var(--white);
-  font-weight: 600;
+
+thead .type-head img {
+  border-radius: 50%;
 }
-.matrix td {
-  cursor: pointer;
-}
-.matrix.has-sel td:not(.sel-a):not(.sel-d),
-.matrix.has-sel thead th:not(.sel-d):not(.corner),
-.matrix.has-sel tbody th:not(.sel-a) {
+
+/* ---- selection --------------------------------------------------------- */
+.matrix.has-sel td:not(.sel-a):not(.sel-d) {
   opacity: 0.22;
 }
+
+.matrix.has-sel thead th:not(.sel-d):not(.corner),
+.matrix.has-sel tbody th:not(.sel-a) {
+  opacity: 0.45;
+}
+
 .matrix td.sel-a,
 .matrix td.sel-d {
-  background: #8ecae618;
+  background: #8ecae624;
 }
-.matrix .sel-cell {
-  box-shadow: inset 0 0 0 2px var(--primary);
-  border-radius: 4px;
-}
-.type-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  font-size: 12px;
-  color: var(--gray-1);
-}
-.type-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.type-legend-mult {
-  color: var(--tertiary);
-  font-variant-numeric: tabular-nums;
+
+.matrix td.sel-cell {
+  outline: 2px solid var(--primary); /* "you are here" */
+  outline-offset: -2px;
 }
 
 .matrix td:focus-visible {
@@ -140,22 +171,236 @@ table.matrix thead th:first-child {
   outline-offset: -2px;
 }
 
+/* ---- readout ----------------------------------------------------------- */
+/* Height is reserved for a title and three lines, so the matrix under it never
+   jumps when the selection changes. */
+.type-readout {
+  align-self: stretch;
+  width: 0;
+  min-width: 100%; /* as wide as the matrix: a long summary wraps, it never widens the page */
+  min-height: calc(4 * var(--line-h) + 9px);
+  padding: 2px 0 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--mute);
+  font-size: var(--fs-s);
+}
+
+.ro-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--line-h);
+  font-size: var(--fs-m);
+}
+
+.type-readout.active .ro-title {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ro-lines {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 10px;
+}
+
+.ro-line {
+  display: contents;
+}
+
+.ro-eff,
+.ro-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--line-h);
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.ro-eff img,
+.ro-type img {
+  width: 16px;
+  height: 16px;
+}
+
+.ro-mult {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.ro-types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px; /* the longest list (10 types, English) still fits one line beside the matrix */
+}
+
+.ro-none {
+  color: var(--mute);
+}
+
+.ro-result {
+  font-size: var(--fs-l);
+  font-weight: 600;
+}
+
+.ro-result .ro-eff img {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- legend ------------------------------------------------------------ */
+.type-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: var(--fs-s);
+  color: var(--ink);
+}
+
+.type-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.type-legend-blank {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line);
+  background: #8ecae60d;
+}
+
+.type-legend-mult {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- phones: all 18 columns in the screen's width ---------------------- */
+/* 360px wide leaves 328px: a 20px head column + 18 cells of ~16px + 1px lines.
+   The axis captions share one line above the matrix, so no width goes to a
+   vertical caption; the readout sticks to the top of the scroller. */
 @media (max-width: 640px) {
-  .cell-icon {
-    width: 28px;
-    height: 28px;
+  .type-page {
+    --cell: 19px;
+    --head: 20px;
+    --line-h: 20px;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'ro ro'
+      'axl axt'
+      'tbl tbl'
+      'leg leg';
+    gap: 6px 12px;
+    align-items: end;
   }
+
+  .type-grid {
+    display: contents;
+  }
+
+  .type-readout {
+    grid-area: ro;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--bg);
+  }
+
+  .type-axis-left {
+    grid-area: axl;
+    writing-mode: horizontal-tb;
+    padding: 0;
+  }
+
+  .type-axis-left::after {
+    content: ' ↓';
+  }
+
   .type-axis-top {
-    padding-left: 60px;
+    grid-area: axt;
+    padding: 0;
   }
+
+  .type-axis-top::after {
+    content: ' →';
+  }
+
+  table.matrix {
+    grid-area: tbl;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  table.matrix thead th,
+  table.matrix tbody th {
+    position: static;
+  }
+
+  table.matrix thead th {
+    height: 24px;
+  }
+
+  table.matrix thead th.corner,
+  table.matrix tbody th {
+    width: var(--head);
+  }
+
+  table.matrix td {
+    width: auto;
+  }
+
+  .cell-icon {
+    width: 15px;
+  }
+
+  thead .cell-icon {
+    width: 16px;
+  }
+
+  tbody .type-head {
+    justify-content: center;
+  }
+
   .row-label {
     width: auto;
-    padding: 0 6px;
+    height: auto;
+    padding: 0;
+    border-radius: 50%;
+    background: none;
   }
+
+  .row-label img {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* the name stays the button's accessible name */
   .rl-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* lines: the effect icon + multiplier and type icons; the legend names them */
+  .ro-lines .ro-name,
+  .ro-lines .ro-eff-name {
     display: none;
   }
-  table.matrix thead th:first-child {
-    width: auto;
+
+  .ro-types {
+    gap: 0 3px;
+  }
+
+  .type-legend {
+    grid-area: leg;
+    gap: 6px 12px;
   }
 }

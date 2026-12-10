@@ -1,10 +1,23 @@
 /* ---- team type coverage ------------------------------------------------ */
+/* Flat: regions are separated by var(--line) hairlines and spacing, never by
+   boxes. The type badges are the only colored, round shapes. */
+/* Grows to fill .main (so the empty state centers) but never shrinks below its
+   content: shrinking would let the content overflow past .main's bottom padding,
+   and the last row would end flush against the tab bar. */
 .team {
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  min-height: 0;
+  gap: 16px;
 }
+
+.team ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- members: one outlined control each, × as its own end cell ---------- */
 .team-chips {
   display: flex;
   flex-wrap: wrap;
@@ -14,160 +27,308 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 6px 3px 4px;
-  border-radius: 16px;
-  background: var(--surface);
-  font-size: 13px;
-  max-width: 160px;
-}
-.team-chip .static-text {
   min-width: 0;
+  max-width: 200px;
+  height: var(--ctl-h);
+  padding-left: 4px;
+  border: 1px solid var(--ctl);
+  border-radius: var(--radius);
+}
+.team-chip-name {
+  min-width: 0;
+  color: var(--ink);
+  font-size: var(--fs-m);
+  font-weight: 600;
 }
 .team-chip-x {
   flex: none;
-  width: 24px;
-  height: 24px;
-  border: none;
-  border-radius: 50%;
-  background: #ffffff1a;
-  color: var(--white);
-  font-size: 13px;
+  align-self: stretch;
+  width: var(--ctl-h);
+  margin: -1px -1px -1px 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-left-color: var(--ctl);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: transparent;
+  color: var(--mute);
+  font: inherit;
+  font-size: var(--fs-l);
   line-height: 1;
   cursor: pointer;
 }
+.team-chip-x:hover {
+  color: var(--ink);
+}
+.team-chip-x:focus-visible {
+  outline: 2px solid var(--tertiary);
+  outline-offset: 2px;
+}
 
+/* ---- a row of type badges (shared weaknesses, offense groups) ----------- */
+.team-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---- shared weaknesses: the summary line, between two hairlines ---------- */
 .team-shared {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: #b3261e22;
-  border: 1px solid #e2574c55;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .team-shared-label {
-  font-size: 12.5px;
+  color: var(--ink);
+  font-size: var(--fs-m);
   font-weight: 700;
-  color: #ff9b9b;
 }
-.team-shared-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
-}
-.team-shared-chip strong {
+.team-shared .dex-type strong {
+  margin-left: 2px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- sections ----------------------------------------------------------- */
+/* Phones: one column. Wide screens: the defense table keeps its natural width on
+   the left and the offense readout takes the rest of the row, so both are in
+   view at once instead of the table hugging the left edge above a long gap. */
+.team-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+@media (min-width: 900px) {
+  .team-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0;
+  }
+  .team-def {
+    padding-right: 32px;
+  }
+  .team-off {
+    align-self: stretch;
+    padding-left: 32px;
+    border-left: 1px solid var(--line);
+  }
 }
 
 .team-sec {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
 }
 .team-sec h3 {
   margin: 0;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  font-size: 14px;
   color: var(--tertiary);
+  font-size: var(--fs-m);
+  font-weight: 700;
 }
-.team-stab {
-  padding: 1px 7px;
-  border-radius: 9px;
-  background: #ffffff14;
-  color: var(--gray-1);
-  font-size: 11px;
-  font-weight: 600;
-}
-.team-cov-count {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--gray-1);
-  font-variant-numeric: tabular-nums;
+.team-sec-note {
+  color: var(--mute);
+  font-size: var(--fs-s);
+  font-weight: 500;
 }
 
+/* ---- defense table ------------------------------------------------------ */
 .team-grid-wrap {
   overflow-x: auto;
 }
+/* phones: the full column width, so the row hairlines line up with the ones
+   above and below; next to the offense column it keeps its natural width */
 table.cov {
-  border-collapse: separate;
-  border-spacing: 2px;
+  width: 100%;
+  border-collapse: collapse;
+}
+@media (min-width: 900px) {
+  table.cov {
+    width: auto;
+  }
 }
 table.cov th,
 table.cov td {
+  padding: 0;
   text-align: center;
 }
-.cov-type {
-  width: 30px;
-  border-radius: 6px;
+table.cov tbody tr {
+  border-top: 1px solid var(--line);
 }
-.cov-type img {
-  display: block;
-  margin: 2px auto;
+table.cov tbody tr:last-child {
+  border-bottom: 1px solid var(--line);
 }
-.cov-mon {
-  padding: 2px;
+table.cov .cov-type {
+  width: 1%; /* as narrow as its content; the member columns share the rest */
+  padding: 3px 8px 3px 0;
+  text-align: left;
+  white-space: nowrap;
 }
-.cov-cell {
-  min-width: 34px;
-  height: 28px;
-  border-radius: 5px;
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: #ffffffe6;
-}
-.cov-cell.ec-2w {
-  background: #8e1b12;
-}
-.cov-cell.ec-w {
-  background: #c8473b;
-}
-.cov-cell.ec-n {
-  background: #ffffff0d;
-  color: #ffffff55;
-}
-.cov-cell.ec-r {
-  background: #2f7d8a;
-}
-.cov-cell.ec-2r {
-  background: #1d5560;
-}
-.cov-sum {
-  min-width: 30px;
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--gray-1);
-}
-.cov-sum.hot {
-  color: #ff8a7a;
-}
-table.cov tr.shared .cov-type {
-  outline: 2px solid #e2574c;
-}
-
-.team-offense {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.team-off-chip {
+.cov-tlabel {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: #ffffff0d;
-  opacity: 0.4;
+  gap: 8px;
+  vertical-align: middle;
 }
-.team-off-chip.on {
-  opacity: 1;
+.cov-tlabel img {
+  display: block;
+}
+/* the type's name beside its icon wherever there is room for it */
+.cov-tname {
+  display: none;
+  color: var(--mute);
+  font-size: var(--fs-s);
+  font-weight: 500;
+}
+@media (min-width: 641px) {
+  .cov-tname {
+    display: inline;
+  }
+}
+table.cov .cov-mon {
+  padding: 0 2px 6px;
+}
+.cov-mon > * {
+  display: block;
+  margin: 0 auto;
+}
+table.cov .cov-cell {
+  padding: 3px 2px;
+}
+.cov-cell > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  max-width: 64px;
+  height: 26px;
+  margin: 0 auto;
+  border-radius: 2px;
+  color: #fff;
+  font-size: var(--fs-s);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cov-cell .ec-2w {
+  background: #8e1b12;
+}
+.cov-cell .ec-w {
+  background: #c8473b;
+}
+.cov-cell .ec-r {
+  background: #2f7d8a;
+}
+.cov-cell .ec-2r {
+  background: #1d5560;
+}
+/* neutral (×1) has no class: an empty cell — only what differs is drawn */
+
+/* weak count: how many members take more than ×1; red from 2 (shared) */
+table.cov .cov-sum {
+  min-width: 40px;
+  padding-left: 8px;
+  color: var(--ink);
+  font-size: var(--fs-m);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+table.cov thead .cov-sum {
+  padding-bottom: 6px;
+  color: var(--mute);
+  font-size: var(--fs-s);
+  font-weight: 500;
+  vertical-align: bottom;
+}
+table.cov .cov-sum.hot,
+table.cov tr.shared .cov-tname {
+  color: var(--bad);
+}
+tr.shared .cov-tname {
+  font-weight: 700;
+}
+
+/* narrow phones: six members must fit, sum column included */
+@media (max-width: 640px) {
+  .cov-cell > span {
+    min-width: 0;
+  }
+  table.cov .cov-cell {
+    padding: 3px 1px;
+  }
+  table.cov .cov-sum {
+    min-width: 28px;
+    padding-left: 4px;
+  }
+  table.cov .cov-type {
+    padding-right: 4px;
+  }
+  table.cov .cov-mon {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* ---- offense: what the team can't hit first, then what it covers ------- */
+.team-off h4 {
+  margin: 0 0 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.team-n {
+  font-variant-numeric: tabular-nums;
+}
+
+.team-miss {
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.team-miss h4 {
+  color: var(--ink);
+  font-size: var(--fs-m);
+  font-weight: 700;
+}
+.team-miss .team-n {
+  color: var(--primary);
+}
+.team-miss .team-n.zero {
+  color: var(--mute);
+}
+.team-miss .dex-type {
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px 0 8px;
+  border-radius: 14px;
+  font-size: var(--fs-m);
+}
+
+.team-hit {
+  padding-top: 2px;
+}
+.team-hit h4 {
+  color: var(--mute);
+  font-size: var(--fs-s);
+  font-weight: 500;
+}
+.team-hit .team-n {
+  color: var(--ink);
+  font-weight: 600;
+}
+.team-hit .dex-type {
+  padding: 0 10px 0 6px;
+  font-weight: 500;
+}
+
+.team-none {
+  margin: 0;
+  color: var(--mute);
+  font-size: var(--fs-m);
 }

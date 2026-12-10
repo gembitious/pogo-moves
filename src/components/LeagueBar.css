@@ -1,21 +1,6 @@
 /* ---- league switch (GL / UL / ML) -------------------------------------- */
-.league-bar {
-  display: flex;
-  gap: 6px;
-}
+/* The look is the shared .seg (styles/controls.css); only the width is set here
+   so the three options are equal. */
 .league-btn {
-  height: 28px;
-  padding: 0 12px;
-  border: 1px solid var(--tertiary);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--gray-1);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.league-btn.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
+  min-width: 48px;
 }

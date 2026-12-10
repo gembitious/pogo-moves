@@ -1,6 +1,6 @@
 ---
-import { getDictionary, isLocale, localePath, DEFAULT_LOCALE } from '@/lib/i18n'
-import { PAGES, pageOf } from '@/lib/pages'
+import { getDictionary, isLocale, localePath, DEFAULT_LOCALE, LOCALES } from '@/lib/i18n'
+import { NAV, navOf } from '@/lib/pages'
 import './Nav.css'
 
 interface Props {
@@ -10,28 +10,43 @@ interface Props {
 const locale = isLocale(Astro.props.locale) ? Astro.props.locale : DEFAULT_LOCALE
 const dict = getDictionary(locale)
 const path = Astro.url.pathname
-const current = pageOf(path)
+const current = navOf(path)
+// Each language is named in itself, so it reads right whatever the page language.
+const LANG_NAME = { ko: '한국어', en: 'English' } as const
 ---
 
 <header class="nav">
   <a class="brand" href={`/${locale}`} aria-label={dict.meta.title}>
     <img src="/images/title_banner.png" alt={dict.meta.title} />
   </a>
-  <nav class="nav-links scroll-hidden">
+  {/* One set of links: header tabs on wide screens, the bottom tab bar on phones (Nav.css). */}
+  <nav class="nav-links" aria-label={dict.menu.label}>
     {
-      PAGES.map((page) => (
-        <a class={`nav-link${current === page.key ? ' active' : ''}`} href={`/${locale}${page.path}`} aria-current={current === page.key ? 'page' : undefined}>
-          {dict.nav[page.key]}
+      NAV.map((item) => (
+        <a class="nav-link" href={`/${locale}${item.path}`} aria-current={current === item.key ? 'page' : undefined}>
+          {dict.menu[item.key]}
         </a>
       ))
     }
-    <div class="lang">
-      <a href={localePath(path, 'ko')} aria-label="한국어">
-        <img src="/country/kr.svg" alt="한국어" width="24" height="16" />
-      </a>
-      <a href={localePath(path, 'en')} aria-label="English">
-        <img src="/country/en.svg" alt="English" width="24" height="16" />
-      </a>
-    </div>
   </nav>
+  <div class="lang" role="group" aria-label={dict.menu.language}>
+    {
+      LOCALES.map((l) => (
+        <a class="lang-link" href={localePath(path, l)} hreflang={l} lang={l} aria-current={l === locale ? 'true' : undefined}>
+          {LANG_NAME[l]}
+        </a>
+      ))
+    }
+  </div>
 </header>
+
+<script>
+  // Carry the current selection (?p= ?m= ?t=) over to the other language. The
+  // islands rewrite the query as you pick things, so read it at the last moment.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.lang-link')) {
+    const sync = () => (link.search = location.search)
+    link.addEventListener('pointerdown', sync)
+    link.addEventListener('focus', sync)
+    link.addEventListener('click', sync)
+  }
+</script>

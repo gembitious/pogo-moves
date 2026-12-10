@@ -19,8 +19,18 @@
     "move": "Move Dex",
     "team": "Team Coverage"
   },
+  "menu": {
+    "label": "Menu",
+    "charts": "Charts",
+    "move": "Moves",
+    "pokemon": "Pokémon",
+    "team": "Team",
+    "type": "Types",
+    "language": "Language"
+  },
   "common": {
-    "allType": "All Types",
+    "league": "League",
+    "allType": "All",
     "attacker": "Attacker",
     "defender": "Defender",
     "error": "Failed to load",
@@ -29,8 +39,16 @@
     "chart": "Chart",
     "name": "Name",
     "type": "Type",
-    "tapCell": "Tap a cell to see the matchup",
+    "tapCell": "Tap a type or a cell to see matchups",
     "compare": "Compare"
+  },
+  "explorer": {
+    "category": "Move category",
+    "fast": "Fast",
+    "charged": "Charged",
+    "mode": "Mode",
+    "view": "View",
+    "typeFilter": "Type filter"
   },
   "move": {
     "damage": "Power",
@@ -70,7 +88,11 @@
     "super_effective": "Super",
     "netural": "Neutral",
     "resisted": "Resisted",
-    "doubly_resisted": "Double resist"
+    "doubly_resisted": "Double resist",
+    "blank": "Blank = Neutral",
+    "attacking": "{t} attacking",
+    "defending": "Attacking {t}",
+    "none": "none"
   },
   "search": {
     "placeholder": "Search Pokémon…",
@@ -132,9 +154,13 @@
     "empty": "Add Pokémon to see your team's weaknesses and coverage",
     "defense": "Team weaknesses",
     "offense": "Offensive coverage",
-    "stab": "STAB",
+    "stab": "by STAB",
     "weak": "Weak",
-    "shared": "Shared",
-    "covered": "{n}/18 covered"
+    "shared": "Shared weaknesses",
+    "sharedTitle": "{n} members weak to {type}",
+    "missed": "Can't hit super-effectively",
+    "missedNone": "Your team hits every type super-effectively",
+    "hit": "Covered",
+    "hitNone": "No type is hit super-effectively"
   }
 }

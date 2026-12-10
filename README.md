@@ -7,9 +7,12 @@
 
 ## 기능
 
-- **노말 기술 (Fast)** — DPT × EPT 산점도 + 가치 등고선(`DPT·EPT^1.5`). 겹치는 점은 타입색
-  클러스터 글리프로 묶고, 호버/탭하면 스킬 스펙이 펼쳐집니다.
-- **스페셜 기술 (Charged)** — PvP는 Energy × DPE(`DPE/Energy = 1/35`), PvE는 DPS × DPE 산점도
+- **기술 차트** — 노말 기술(`/[lang]/fast`)과 스페셜 기술(`/[lang]`)은 URL이 따로인 두 페이지지만
+  내비에서는 "기술 차트" 한 항목이고, 차트 위의 `노말 | 스페셜` 세그먼트(링크)로 오갑니다.
+  - **노말 기술 (Fast)** — DPT × EPT 산점도 + 가치 등고선(`DPT·EPT^1.5`). 겹치는 점은 타입색
+    클러스터 글리프로 묶고, 호버/탭하면 스킬 스펙이 펼쳐집니다.
+  - **스페셜 기술 (Charged)** — PvP는 에너지 × DPE(`DPE/에너지 = 1/35`, 영어는 Energy), PvE는
+    DPS × DPE 산점도 (`PvP | PvE` 세그먼트)
 - **타입 상성표** — 18×18 공격/방어 상성 매트릭스 (서버 렌더 + 키보드 탐색)
 - **포켓몬 페이지** (`/[lang]/pokemon`) — 검색 → 스프라이트·타입·종족값, 리그(GL/UL/ML) 점수·
   추천 기술(★)·매치업(유리/불리)·진화·방어 상성. 그리고:
@@ -43,7 +46,10 @@ pvpoke 같은 배틀 엔진을 흉내내지 않고, 표준 공개 공식으로 *
 - 전송량(gzip): 코드 JS 페이지당 14–20KB(preact 런타임 포함, 가장 큰 island는 차트 ~7.3KB) +
   무브 데이터 청크 12KB(차트·기술·포켓몬 페이지가 공유, 한 번 받으면 캐시) · HTML+CSS 7–10KB
 - CSS는 컴포넌트 옆에 두고(`components/<Name>.css`) 그 컴포넌트가 import → 페이지는 자기가
-  쓰는 스타일만 받습니다(전역은 `styles/global.css`의 토큰·리셋·셸뿐)
+  쓰는 스타일만 받습니다(전역은 `styles/global.css`의 토큰·리셋·셸과, 공통 컨트롤
+  `styles/controls.css`의 세그먼트 `.seg`·버튼 `.btn`·입력 `.input` — 사용법은 그 파일 머리 주석)
+- 내비: 넓은 화면에서는 헤더의 텍스트 탭, 640px 이하에서는 같은 링크가 화면 아래 탭 바가 됩니다
+  (기술 차트 · 기술 도감 · 포켓몬 · 팀 · 상성표). 언어 전환은 헤더 오른쪽의 `한국어 English`
 - PWA(오프라인 service worker) · 한국어/English · `vitest` 단위 테스트 · Playwright 스모크(e2e)
 
 ## 개발
@@ -81,7 +87,7 @@ src/
     chartLayout.ts       # 차트 기하: 투영·줌 클램프·클러스터링·라벨 배치
     leagues.ts, rankings.ts       # 리그 정의·CP 캡 / pvpoke 리그 랭킹 lazy 로더
     pokemonIndex.ts      # 슬림 포켓몬 인덱스/역인덱스 lazy 로더 (public/data)
-    routes.ts, pages.ts  # 에셋·페이지 링크 / 페이지 목록(내비·사이트맵 공용)
+    routes.ts, pages.ts  # 에셋·페이지 링크 / 페이지 목록(사이트맵)·내비 항목(NAV)
     urlState.ts, i18n.ts, types.ts
   hooks/
     usePokemonIndex.ts, useLeague.ts   # 인덱스 lazy 로드 / 리그 선택 + 랭킹
@@ -99,6 +105,7 @@ src/
     Nav.astro
   layouts/Base.astro     # 메타/OG · PWA · service worker 등록
   styles/global.css      # 토큰·리셋·페이지 셸 (나머지 CSS는 컴포넌트 옆)
+  styles/controls.css    # 공통 컨트롤: 세그먼트·버튼·입력 (global.css가 import)
   pages/[lang]/          # /ko, /en · index(=charged), fast, move, pokemon, team, type
   pages/sitemap.xml.ts
 e2e/                     # Playwright 스모크 테스트

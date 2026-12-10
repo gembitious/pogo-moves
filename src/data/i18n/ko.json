@@ -19,8 +19,18 @@
     "move": "기술 도감",
     "team": "팀 커버리지"
   },
+  "menu": {
+    "label": "메뉴",
+    "charts": "기술 차트",
+    "move": "기술 도감",
+    "pokemon": "포켓몬",
+    "team": "팀",
+    "type": "상성표",
+    "language": "언어"
+  },
   "common": {
-    "allType": "타입 전체",
+    "league": "리그",
+    "allType": "전체",
     "attacker": "공격하는 타입",
     "defender": "방어하는 타입",
     "error": "불러오기 실패",
@@ -29,8 +39,16 @@
     "chart": "차트",
     "name": "이름",
     "type": "타입",
-    "tapCell": "셀을 클릭하면 상성이 표시됩니다",
+    "tapCell": "타입이나 칸을 누르면 상성이 표시됩니다",
     "compare": "비교"
+  },
+  "explorer": {
+    "category": "기술 분류",
+    "fast": "노말",
+    "charged": "스페셜",
+    "mode": "모드",
+    "view": "보기",
+    "typeFilter": "타입 필터"
   },
   "move": {
     "damage": "위력",
@@ -70,7 +88,11 @@
     "super_effective": "효과적",
     "netural": "보통",
     "resisted": "반감",
-    "doubly_resisted": "2중반감"
+    "doubly_resisted": "2중반감",
+    "blank": "빈칸 = 보통",
+    "attacking": "{t} 타입으로 공격할 때",
+    "defending": "{t} 타입을 공격할 때",
+    "none": "없음"
   },
   "search": {
     "placeholder": "포켓몬 검색…",
@@ -135,6 +157,10 @@
     "stab": "자속 기준",
     "weak": "약점",
     "shared": "공통 약점",
-    "covered": "{n}/18 커버"
+    "sharedTitle": "{type} 약점인 팀원 {n}마리",
+    "missed": "약점을 못 찌르는 타입",
+    "missedNone": "모든 타입의 약점을 찌를 수 있습니다",
+    "hit": "커버하는 타입",
+    "hitNone": "약점을 찌를 수 있는 타입이 없습니다"
   }
 }

@@ -57,6 +57,7 @@ export function IvChecker({ base, league, dict }: Props) {
     <label class="iv-field">
       <span>{label}</span>
       <input
+        class="input"
         type="number"
         inputMode="numeric"
         min={0}
@@ -74,13 +75,13 @@ export function IvChecker({ base, league, dict }: Props) {
         {ivField('a', dict.iv.a)}
         {ivField('d', dict.iv.d)}
         {ivField('s', dict.iv.s)}
-        {yours && (
-          <span class="iv-yours">
-            <strong>#{yours.rank}</strong> · {yours.percent.toFixed(2)}% · L{yours.level} · CP {yours.cp}
-            {cmp && <span class={`iv-cmp ${cmp}`}>{dict.iv[cmp === 'win' ? 'cmpWin' : cmp === 'tie' ? 'cmpTie' : 'cmpLose']}</span>}
-          </span>
-        )}
       </div>
+      {yours && (
+        <div class="iv-yours">
+          <strong>#{yours.rank}</strong> · {yours.percent.toFixed(2)}% · L{yours.level} · CP {yours.cp}
+          {cmp && <span class={`iv-cmp ${cmp}`}>{dict.iv[cmp === 'win' ? 'cmpWin' : cmp === 'tie' ? 'cmpTie' : 'cmpLose']}</span>}
+        </div>
+      )}
 
       <table class="iv-table">
         <thead>
@@ -110,14 +111,15 @@ export function IvChecker({ base, league, dict }: Props) {
       <div class="iv-search">
         <div class="iv-search-head">
           <span class="iv-search-label">{dict.iv.search}</span>
-          <span class="iv-search-tops">
+          <div class="seg iv-search-tops" role="group" aria-label={dict.iv.search}>
             {SEARCH_TOPS.map((n) => (
-              <button key={n} class={`iv-top-btn${searchTop === n ? ' on' : ''}`} aria-pressed={searchTop === n} onClick={() => setSearchTop(n)}>
+              <button key={n} type="button" aria-pressed={searchTop === n} onClick={() => setSearchTop(n)}>
                 {dict.iv.top} {n}
               </button>
             ))}
-          </span>
-          <button class="iv-copy" onClick={copy}>
+          </div>
+          {/* the one thing to do here: take the string to the game */}
+          <button type="button" class="btn btn-primary iv-copy" onClick={copy} aria-live="polite">
             {copied ? dict.iv.copied : dict.iv.copy}
           </button>
         </div>

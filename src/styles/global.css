@@ -4,6 +4,7 @@
 
 @import 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.6/dist/web/variable/pretendardvariable-dynamic-subset.css';
 @import 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap';
+@import './controls.css';
 
 :root {
   --bg: #011a25;
@@ -14,6 +15,28 @@
   --primary: #fb8500;
   --secondary: #219ebc;
   --tertiary: #8ecae6;
+
+  /* Flat UI language: hairlines and spacing instead of boxes, tints and shadows.
+     --primary (orange) marks only "where you are" and recommendations (★);
+     --secondary (teal) marks only actions and links. A selected option is drawn
+     with --ink, never with an accent fill. */
+  --line: #1f4050; /* hairline between regions, rows and sections */
+  --ctl: #2d566a; /* control outline */
+  --ink: #e6eef2; /* main text; fill of a selected segment */
+  --on-ink: #07202b; /* text on an --ink or teal fill */
+  --mute: #8fa9b6; /* secondary text, unselected options */
+  --good: #7ee0a0; /* a win, an advantage */
+  --bad: #ff8a7a; /* a weakness, a loss */
+  --link: #5cc4dd; /* text-only link / link button */
+  --radius: 4px; /* every control; the round pill shape is for type badges only */
+  --ctl-h: 36px; /* control height (44px on touch screens, below) */
+  --tabbar-h: 52px; /* phone tab bar, without the safe-area inset */
+
+  /* the four text sizes */
+  --fs-s: 12px;
+  --fs-m: 14px;
+  --fs-l: 16px;
+  --fs-xl: 20px;
 
   color-scheme: dark;
 }
@@ -66,12 +89,26 @@ body {
   text-overflow: ellipsis;
 }
 
+@media (pointer: coarse) {
+  :root {
+    --ctl-h: 44px; /* a full touch target */
+  }
+}
+
+/* a phone held sideways: height is the scarce thing, so controls go back to 36px */
+@media (pointer: coarse) and (max-height: 480px) {
+  :root {
+    --ctl-h: 36px;
+  }
+}
+
 a {
   color: inherit;
   text-decoration: none;
 }
 
 /* ---- page shell -------------------------------------------------------- */
+/* body is a column: header, then .main (the only scroller). */
 .main {
   flex: 1;
   min-height: 0;
@@ -84,6 +121,21 @@ a {
   overflow: auto;
 }
 
+/* Phones: a three-row grid — header row, .main, then the nav's tab bar. The
+   header itself is display: contents there (Nav.css places its parts). */
+@media (max-width: 640px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .main {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+  }
+}
+
 /* ---- shared bits ------------------------------------------------------- */
 /* page-level empty / loading / error state */
 .dex-empty {
@@ -91,16 +143,14 @@ a {
   display: grid;
   place-items: center;
   padding: 48px 0;
-  color: var(--gray-1);
-  font-size: 14px;
-  opacity: 0.75;
+  color: var(--mute);
+  font-size: var(--fs-m);
 }
 
-/* "n Pokémon" count pill next to a section heading */
+/* "n Pokémon" count next to a section heading: quiet text, no box */
 .panel-count {
-  padding: 1px 8px;
-  border-radius: 10px;
-  background: #ffffff1a;
-  color: var(--white);
-  font-size: 12px;
+  color: var(--mute);
+  font-size: var(--fs-s);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }

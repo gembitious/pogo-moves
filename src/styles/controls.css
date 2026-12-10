@@ -1,0 +1,200 @@
+/* Shared controls — plain CSS classes usable from Astro and Preact alike.
+   Imported once by global.css; tokens (--ctl-h, --radius, --ctl, --ink, …) live
+   in global.css :root.
+
+   Two kinds of control, both var(--ctl-h) tall (36px; 44px on touch screens)
+   with var(--radius) corners and --fs-m text:
+
+   SEGMENT — pick one of a few options. The options sit edge to edge; the chosen
+   one is a light (--ink) cell with dark text. State comes from ARIA alone, so
+   the look can't drift from what assistive tech hears:
+     <div class="seg" role="group" aria-label="View">
+       <button type="button" aria-pressed="true">Chart</button>
+       <button type="button" aria-pressed="false">List</button>
+     </div>
+   For options that are pages, use links and aria-current:
+     <nav class="seg" aria-label="Move category">
+       <a href="/ko/fast" aria-current="page">Fast</a>
+       <a href="/ko">Charged</a>
+     </nav>
+   Show every option, never only "the value you'd switch to".
+
+   BUTTON — do something. A button that switches something on and off reports it
+   with aria-pressed; while on, its outline turns --ink.
+     <button class="btn">Compare</button>               outline (default)
+     <button class="btn btn-primary">Copy</button>      filled teal — the one main action of a view
+     <a class="btn btn-link" href="…">Details →</a>     text only, teal
+   .btn also works on <a>.
+
+   INPUT — a text field drawn like the controls:
+     <input class="input" type="text" />
+
+   Not here: type badges/chips (the only round pills) stay with their component,
+   in the type's own color. */
+
+/* ---- segment ----------------------------------------------------------- */
+.seg {
+  flex: none;
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.seg > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--ctl-h);
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--ctl);
+  border-radius: 0;
+  background: transparent;
+  color: var(--mute);
+  font: inherit;
+  font-size: var(--fs-m);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.seg > * + * {
+  margin-left: -1px; /* neighbours share one border */
+}
+
+.seg > :first-child {
+  border-top-left-radius: var(--radius);
+  border-bottom-left-radius: var(--radius);
+}
+
+.seg > :last-child {
+  border-top-right-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+}
+
+.seg > :hover {
+  color: var(--ink);
+}
+
+.seg > [aria-pressed='true'],
+.seg > [aria-current]:not([aria-current='false']) {
+  position: relative;
+  z-index: 1; /* its edge covers the shared borders */
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+  cursor: default;
+}
+
+.seg > :focus-visible {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--tertiary);
+  outline-offset: 2px;
+}
+
+/* phones: tighter cells so three segments share one 360px-wide row */
+@media (max-width: 640px) {
+  .seg > * {
+    min-width: 44px;
+    padding: 0 8px;
+  }
+}
+
+/* ---- button ------------------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  height: var(--ctl-h);
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--ctl);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-m);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--mute);
+}
+.btn[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--tertiary);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-primary {
+  border-color: var(--secondary);
+  background: var(--secondary);
+  color: var(--on-ink); /* white on this teal is under 4.5:1 */
+}
+
+.btn-primary:hover {
+  border-color: #3bb4d1;
+  background: #3bb4d1;
+}
+
+.btn-link {
+  padding: 0 4px;
+  border-color: transparent;
+  color: var(--link);
+}
+
+.btn-link:hover {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- text input -------------------------------------------------------- */
+.input {
+  height: var(--ctl-h);
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--ctl);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-m);
+}
+
+.input::placeholder {
+  color: var(--mute);
+  opacity: 1;
+}
+
+.input:hover {
+  border-color: var(--mute);
+}
+
+.input:focus {
+  border-color: var(--tertiary);
+  outline: none;
+}
+
+@media (pointer: coarse) {
+  .input {
+    font-size: var(--fs-l); /* under 16px, iOS Safari zooms the page on focus */
+  }
+}

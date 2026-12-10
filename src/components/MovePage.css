@@ -1,88 +1,89 @@
 /* ---- move detail page -------------------------------------------------- */
+/* Flat: the head, the stats and each section are separated by var(--line)
+   hairlines and spacing; the type badge is the only colored shape. */
+/* fills .main, never shrinks below its content (see .team in TeamCoverage.css) */
 .movepage {
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  min-height: 0;
+  gap: 16px;
 }
 .mv-detail {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .mv-detail-head {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
-  border-left: 4px solid;
-  border-radius: 10px;
-  background: var(--surface);
 }
 .mv-detail-ic {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  display: block;
 }
 .mv-detail-id {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 .mv-detail-id h2 {
   margin: 0;
-  font-size: 19px;
+  color: var(--ink);
+  font-size: var(--fs-xl);
   font-weight: 700;
+  line-height: 1.2;
 }
 .mv-detail-tags {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
 }
+/* fast / charged: a quiet word beside the type badge, not a second pill */
 .mv-cat {
-  padding: 2px 9px;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-.mv-cat.ghost {
-  background: #ffffff14;
-  color: var(--gray-1);
+  color: var(--mute);
+  font-size: var(--fs-s);
+  font-weight: 600;
 }
 .mv-detail-stats {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 0 4px;
-  font-size: 13.5px;
-  color: var(--gray-1);
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: var(--fs-m);
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 .mv-sec {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+}
+.mv-sec + .mv-sec {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .mv-sec-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
 }
 .mv-sec-head h3 {
   margin: 0;
-  font-size: 14px;
   color: var(--tertiary);
+  font-size: var(--fs-m);
+  font-weight: 700;
 }
 .mv-sec-head .league-bar {
   margin-left: auto;
 }
 .mv-msg {
   padding: 12px 0;
-  color: var(--gray-1);
-  font-size: 13px;
-  opacity: 0.8;
+  color: var(--mute);
+  font-size: var(--fs-m);
 }

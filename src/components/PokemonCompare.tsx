@@ -86,7 +86,7 @@ export function PokemonCompare({ a, b, league, ranks, locale, dict, onClose, onF
     const oc = scoreOf(other)
     return (
       <div class="cmp-head">
-        <button class="cmp-focus" onClick={() => onFocusMon(m)} title={name(m)} aria-label={name(m)}>
+        <button type="button" class="cmp-focus" onClick={() => onFocusMon(m)} title={name(m)} aria-label={name(m)}>
           <PokeSprite mon={m} size={72} />
         </button>
         <div class="cmp-name static-text">
@@ -129,6 +129,8 @@ export function PokemonCompare({ a, b, league, ranks, locale, dict, onClose, onF
     const shared = { locale, dict, iconSize: 14 }
     return (
       <div class="cmp-moves-col">
+        {/* whose moves: on wide screens the heads are in the other column */}
+        <h3 class="cmp-moves-name static-text">{name(m)}</h3>
         <h4>{dict.nav.fast}</h4>
         {fastOf(m).map((mv) => (
           <MoveRow key={mv.id} category="fast" move={mv} recommended={rec.has(mv.id)} {...shared} />
@@ -141,52 +143,63 @@ export function PokemonCompare({ a, b, league, ranks, locale, dict, onClose, onF
     )
   }
 
-  return (
-    <div class="dex-card cmp">
-      <div class="cmp-topbar">
-        <span class="cmp-tag">{dict.common.compare}</span>
-        <button class="dex-clear" onClick={onClose} aria-label={dict.panel.close}>
-          ×
-        </button>
-      </div>
-      <div class="cmp-grid">
-        {head(a, b)}
-        {head(b, a)}
-      </div>
-      <div class="cmp-stats">{(['atk', 'def', 'hp'] as const).map((k) => stat(k))}</div>
-
-      {(() => {
-        const rows = [bpRow(a, b, buildA, buildB, shA, shB), bpRow(b, a, buildB, buildA, shB, shA)]
-        if (!rows[0] && !rows[1]) return null // both mons have only status fast moves
-        return (
-          <div class="cmp-bp">
-            <h4>
-              {dict.pokemon.breakpoint} <span class="cmp-bp-note">{league.toUpperCase()} · {dict.pokemon.rank1}</span>
-            </h4>
-            {(a.shadow || b.shadow) && (
-              <div class="cmp-bp-shadow">
-                <span class="cmp-bp-shadow-lbl">{dict.pokemon.shadow}</span>
-                {a.shadow && (
-                  <button class={`cmp-sh-btn${shA ? ' on' : ''}`} aria-pressed={shA} onClick={() => setShA((v) => !v)}>
-                    {name(a)}
-                  </button>
-                )}
-                {b.shadow && (
-                  <button class={`cmp-sh-btn${shB ? ' on' : ''}`} aria-pressed={shB} onClick={() => setShB((v) => !v)}>
-                    {name(b)}
-                  </button>
-                )}
-              </div>
-            )}
-            {rows[0]}
-            {rows[1]}
+  const breakpoints = (() => {
+    const rows = [bpRow(a, b, buildA, buildB, shA, shB), bpRow(b, a, buildB, buildA, shB, shA)]
+    if (!rows[0] && !rows[1]) return null // both mons have only status fast moves
+    return (
+      <div class="cmp-bp">
+        <h4>
+          {dict.pokemon.breakpoint} <span class="cmp-bp-note">{league.toUpperCase()} · {dict.pokemon.rank1}</span>
+        </h4>
+        {(a.shadow || b.shadow) && (
+          <div class="cmp-bp-shadow">
+            <span class="cmp-bp-shadow-lbl">{dict.pokemon.shadow}</span>
+            {/* independent on/off switches, drawn as segment cells */}
+            <div class="seg" role="group" aria-label={dict.pokemon.shadow}>
+              {a.shadow && (
+                <button type="button" aria-pressed={shA} onClick={() => setShA((v) => !v)} title={name(a)}>
+                  <span class="static-text">{name(a)}</span>
+                </button>
+              )}
+              {b.shadow && (
+                <button type="button" aria-pressed={shB} onClick={() => setShB((v) => !v)} title={name(b)}>
+                  <span class="static-text">{name(b)}</span>
+                </button>
+              )}
+            </div>
           </div>
-        )
-      })()}
+        )}
+        {rows[0]}
+        {rows[1]}
+      </div>
+    )
+  })()
 
-      <div class="cmp-grid cmp-moves">
-        {movesCol(a)}
-        {movesCol(b)}
+  // Same frame as the single view (.dex-cols, PokemonExplorer.css): on wide
+  // screens the head-to-head sits in the summary column and the two movesets
+  // fill the column beside it; narrower, one column in this order.
+  return (
+    <div class="dex-card cmp dex-cols">
+      <div class="cmp-sum">
+        <div class="cmp-topbar">
+          <h2 class="cmp-tag">{dict.common.compare}</h2>
+          <button type="button" class="btn dex-clear" onClick={onClose} aria-label={dict.panel.close} title={dict.panel.close}>
+            ×
+          </button>
+        </div>
+        <div class="cmp-grid">
+          {head(a, b)}
+          {head(b, a)}
+        </div>
+        <div class="cmp-stats">{(['atk', 'def', 'hp'] as const).map((k) => stat(k))}</div>
+        {breakpoints}
+      </div>
+
+      <div class="cmp-main">
+        <div class="cmp-grid cmp-moves">
+          {movesCol(a)}
+          {movesCol(b)}
+        </div>
       </div>
     </div>
   )
