@@ -65,7 +65,7 @@ export function PokemonSearch({ list, locale, dict, onSelect, moves, onSelectMov
   return (
     <div class={`poke-search${className ? ' ' + className : ''}`}>
       <input
-        class="poke-input"
+        class="poke-input input"
         type="text"
         role="combobox"
         aria-label={ph}

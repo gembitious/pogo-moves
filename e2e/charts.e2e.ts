@@ -5,8 +5,14 @@ test.describe('move charts', () => {
     await page.goto('/ko')
     await expect(page.locator('.chart-svg')).toBeVisible()
     expect(await page.locator('.chart .chip').count()).toBeGreaterThan(20)
-    await expect(page.locator('.legend-item')).toHaveCount(1)
+    await expect(page.locator('.legend-item')).toHaveText(['DPE/에너지 = 1/35'])
+    await expect(page.locator('.axis-title').first()).toHaveText('에너지')
+  })
+
+  test('the English chart keeps the English axis word', async ({ page }) => {
+    await page.goto('/en')
     await expect(page.locator('.axis-title').first()).toHaveText('Energy')
+    await expect(page.locator('.legend-item')).toHaveText(['DPE/Energy = 1/35'])
   })
 
   test('fast chart uses the DPT / EPT axes with three curves', async ({ page }) => {
@@ -15,23 +21,76 @@ test.describe('move charts', () => {
     await expect(page.locator('.legend-item')).toHaveCount(3)
   })
 
-  test('PvE toggle swaps the charged chart to DPS × DPE', async ({ page }) => {
+  test('PvE segment swaps the charged chart to DPS × DPE', async ({ page }) => {
     await page.goto('/ko')
-    await page.getByRole('button', { name: 'PvE', exact: true }).click()
+    const mode = page.getByRole('group', { name: '모드' })
+    const pvp = mode.getByRole('button', { name: 'PvP', exact: true })
+    const pve = mode.getByRole('button', { name: 'PvE', exact: true })
+    // Both options are on screen; the current one is pressed.
+    await expect(pvp).toHaveAttribute('aria-pressed', 'true')
+    await expect(pve).toHaveAttribute('aria-pressed', 'false')
+    await pve.click()
+    await expect(pve).toHaveAttribute('aria-pressed', 'true')
+    await expect(pvp).toHaveAttribute('aria-pressed', 'false')
     await expect(page.locator('.axis-title').first()).toHaveText('DPS')
     await expect(page.locator('.legend-item')).toHaveCount(3)
+    await pvp.click()
+    await expect(page.locator('.axis-title').first()).toHaveText('에너지')
   })
 
-  test('type filter narrows the list view', async ({ page }) => {
+  test('the fast chart has no PvP / PvE segment', async ({ page }) => {
+    await page.goto('/ko/fast')
+    await expect(page.getByRole('group', { name: '보기' })).toBeVisible()
+    await expect(page.getByRole('group', { name: '모드' })).toHaveCount(0)
+  })
+
+  test('the fast / charged segment links between the two chart pages', async ({ page }) => {
     await page.goto('/ko')
-    await page.getByRole('button', { name: '리스트' }).click()
+    const cat = page.getByRole('navigation', { name: '기술 분류' })
+    await expect(cat.getByRole('link', { name: '스페셜' })).toHaveAttribute('aria-current', 'page')
+    await expect(cat.getByRole('link', { name: '노말' })).not.toHaveAttribute('aria-current')
+    await cat.getByRole('link', { name: '노말' }).click()
+    await expect(page).toHaveURL(/\/ko\/fast\/?$/)
+    await expect(page.locator('.axis-title').first()).toHaveText('DPT')
+    await expect(cat.getByRole('link', { name: '노말' })).toHaveAttribute('aria-current', 'page')
+    await cat.getByRole('link', { name: '스페셜' }).click()
+    await expect(page).toHaveURL(/\/ko\/?$/)
+    await expect(page.locator('.axis-title').first()).toHaveText('에너지')
+  })
+
+  test('the fast / charged switch keeps the selected Pokémon', async ({ page }) => {
+    await page.goto('/ko/fast?p=swampert')
+    await expect(page.locator('.poke-sel-name')).toHaveText('대짱이')
+    await page.getByRole('navigation', { name: '기술 분류' }).getByRole('link', { name: '스페셜' }).click()
+    await expect(page).toHaveURL(/\/ko\/?\?p=swampert$/)
+    await expect(page.locator('.poke-sel-name')).toHaveText('대짱이')
+    await expect(page.locator('.chart .chip.hl').first()).toBeVisible()
+  })
+
+  test('type filter narrows the list view; "all" resets it', async ({ page }) => {
+    await page.goto('/ko')
+    const view = page.getByRole('group', { name: '보기' })
+    await view.getByRole('button', { name: '리스트' }).click()
+    await expect(view.getByRole('button', { name: '리스트' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(view.getByRole('button', { name: '차트' })).toHaveAttribute('aria-pressed', 'false')
+    // The list shows the localized energy column too.
+    await expect(page.locator('.move-list thead')).toContainText('에너지')
     const rows = page.locator('.move-list table').first().locator('tbody tr')
     const all = await rows.count()
     expect(all).toBeGreaterThan(100)
-    await page.locator('.type-btn[title="물"]').click()
-    const water = await rows.count()
-    expect(water).toBeGreaterThan(0)
-    expect(water).toBeLessThan(all)
+    const types = page.getByRole('group', { name: '타입 필터' })
+    const water = types.getByRole('button', { name: '물', exact: true })
+    await water.click()
+    await expect(water).toHaveAttribute('aria-pressed', 'true')
+    const waterRows = await rows.count()
+    expect(waterRows).toBeGreaterThan(0)
+    expect(waterRows).toBeLessThan(all)
+    // A second type adds to the filter.
+    await types.getByRole('button', { name: '불꽃', exact: true }).click()
+    expect(await rows.count()).toBeGreaterThan(waterRows)
+    await types.getByRole('button', { name: '전체', exact: true }).click()
+    await expect(water).toHaveAttribute('aria-pressed', 'false')
+    await expect(rows).toHaveCount(all)
   })
 
   test('?m= restores the open move panel; closing it clears the param', async ({ page }) => {

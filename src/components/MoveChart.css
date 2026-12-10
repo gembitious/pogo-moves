@@ -25,21 +25,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--secondary);
-  border-radius: 8px;
-  background: #0a2c3acc;
-  color: var(--white);
-  font-size: 17px;
+  width: var(--ctl-h);
+  height: var(--ctl-h);
+  padding: 0;
+  border: 1px solid var(--ctl);
+  border-radius: var(--radius);
+  background: var(--bg); /* opaque, over the plot */
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-l);
   line-height: 1;
   cursor: pointer;
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
 }
 .zoom-ctrl button:hover {
-  background: var(--secondary);
-  color: #06222e;
+  border-color: var(--mute);
+}
+.zoom-ctrl button:focus-visible {
+  outline: 2px solid var(--tertiary);
+  outline-offset: 2px;
 }
 .zoom-ctrl .zoom-reset {
   font-size: 14px;

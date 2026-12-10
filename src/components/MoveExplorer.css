@@ -11,35 +11,67 @@
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
-.filter-bar {
+/* search + control row: one line on wide screens, stacked on phones */
+.toolbar-top {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.ctl-row {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctl-view {
+  margin-left: auto; /* chart | list sits at the row's right end */
+}
+
+/* ---- type filter: "all" + one round chip per type ---------------------- */
+/* Wide screens with a mouse: the chips wrap. Phones and touch screens: one
+   sideways-scrolling line, with a fade on the right while there is more. */
+.type-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
 }
 
+/* The button is the tap target (full control height, transparent); its span is
+   the visible chip, a little shorter so the colored pills stay calm. */
 .type-btn {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 10px;
-  border: none;
-  border-radius: 14px;
-  color: var(--white);
-  font-size: 12px;
-  font-weight: 500;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  height: var(--ctl-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-m);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
-  transition:
-    opacity 0.15s ease,
-    transform 0.1s ease;
 }
 
-.type-btn:hover {
-  transform: translateY(-1px);
+.type-btn > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: 16px; /* type chips are the one round shape */
+  transition: opacity 0.15s ease;
 }
 
 .type-btn img {
@@ -48,13 +80,42 @@
   height: 18px;
 }
 
-.type-btn.all {
-  background: var(--gray-7);
+/* "all" resets the filter: an action, so it is drawn as an outline button */
+.type-all > span {
+  padding: 0 12px;
+  border: 1px solid var(--ctl);
+  border-radius: var(--radius);
 }
 
-.type-btn.mode {
-  background: var(--surface);
-  border: 1px solid var(--tertiary);
+.type-all:hover > span {
+  border-color: var(--mute);
+}
+
+/* a filter is on and this type isn't in it */
+.type-btn.off > span {
+  opacity: 0.3;
+}
+
+.type-btn:focus-visible {
+  outline: none;
+}
+
+.type-btn:focus-visible > span {
+  outline: 2px solid var(--tertiary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .type-filter {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px 3px; /* room for the focus ring, which the scroller clips */
+    margin: -2px -3px;
+  }
+  .type-filter.more {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+  }
 }
 
 /* ---- iso-curve legend (its own row, never over the chips) -------------- */
@@ -62,8 +123,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 16px;
-  font-size: 12px;
-  color: var(--gray-1);
+  color: var(--mute);
+  font-size: var(--fs-s);
 }
 
 .legend-item {
@@ -74,53 +135,61 @@
 
 .legend-swatch {
   width: 18px;
-  height: 3px;
-  border-radius: 2px;
+  height: 2px;
 }
 
-/* the selected Pokémon pill (its moves are highlighted in the chart/list) */
+/* the selected Pokémon, in the search's place (its moves are highlighted) */
 .poke-sel {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 6px 0 8px;
-  border: 1px solid var(--tertiary);
-  border-radius: 15px;
-  background: var(--surface);
+  height: var(--ctl-h);
   max-width: 62vw;
+  padding: 0 0 0 8px;
+  border: 1px solid var(--ctl);
+  border-radius: var(--radius);
 }
 .poke-sel-name {
   max-width: 150px;
-  font-size: 13px;
-  font-weight: 500;
+  color: var(--ink);
+  font-size: var(--fs-m);
+  font-weight: 600;
 }
 .poke-sel-x {
   flex: none;
-  width: 24px;
-  height: 24px;
-  border: none;
-  border-radius: 50%;
-  background: #ffffff1a;
-  color: var(--white);
-  font-size: 14px;
+  align-self: stretch;
+  width: var(--ctl-h);
+  margin: -1px -1px -1px 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-left-color: var(--ctl);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: transparent;
+  color: var(--mute);
+  font: inherit;
+  font-size: var(--fs-l);
   line-height: 1;
   cursor: pointer;
 }
 .poke-sel-x:hover {
-  background: #ffffff33;
+  color: var(--ink);
+}
+.poke-sel-x:focus-visible {
+  outline: 2px solid var(--tertiary);
+  outline-offset: 2px;
 }
 
+/* phones: the search gets its own full-width row above the controls */
 @media (max-width: 640px) {
-  /* icon-only type buttons to keep the filter bar short */
-  .type-btn {
-    padding: 0 7px;
+  .toolbar-top {
+    flex-direction: column;
+    align-items: stretch;
   }
-  .type-btn-label {
-    display: none;
+  .toolbar-top .poke-search {
+    align-self: stretch;
   }
-  .type-btn img {
-    width: 20px;
-    height: 20px;
+  .toolbar-top .poke-input {
+    width: 100%;
+    max-width: none;
   }
 }

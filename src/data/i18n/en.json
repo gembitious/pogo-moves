@@ -19,8 +19,17 @@
     "move": "Move Dex",
     "team": "Team Coverage"
   },
+  "menu": {
+    "label": "Menu",
+    "charts": "Charts",
+    "move": "Moves",
+    "pokemon": "Pokémon",
+    "team": "Team",
+    "type": "Types",
+    "language": "Language"
+  },
   "common": {
-    "allType": "All Types",
+    "allType": "All",
     "attacker": "Attacker",
     "defender": "Defender",
     "error": "Failed to load",
@@ -31,6 +40,14 @@
     "type": "Type",
     "tapCell": "Tap a cell to see the matchup",
     "compare": "Compare"
+  },
+  "explorer": {
+    "category": "Move category",
+    "fast": "Fast",
+    "charged": "Charged",
+    "mode": "Mode",
+    "view": "View",
+    "typeFilter": "Type filter"
   },
   "move": {
     "damage": "Power",

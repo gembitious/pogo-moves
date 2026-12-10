@@ -10,9 +10,12 @@ export const asset = (path: string) => `${base}${path}`
 
 export const typeIconSrc = (type: PokemonType) => asset(`images/types/${type}.png`)
 
-// A move on its scatter chart (fast page / charged index), with its panel open.
+// A category's scatter chart page (fast page / charged index).
+export const chartPageHref = (locale: Locale, category: MoveCategory) => `${base}${locale}${category === 'fast' ? '/fast' : ''}`
+
+// A move on its scatter chart, with its panel open.
 export const chartHref = (locale: Locale, moveId: string, category: MoveCategory) =>
-  `${base}${locale}${category === 'fast' ? '/fast' : ''}?m=${moveId}`
+  `${chartPageHref(locale, category)}?m=${moveId}`
 
 // A move's detail page.
 export const moveHref = (locale: Locale, moveId: string) => `${base}${locale}/move?m=${moveId}`

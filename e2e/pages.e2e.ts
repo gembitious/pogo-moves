@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { expect, param, test } from './fixtures'
 
 test.describe('pokemon page', () => {
@@ -133,12 +134,75 @@ test.describe('type chart', () => {
 })
 
 test.describe('navigation', () => {
+  const current = (page: Page) => page.locator('.nav-link[aria-current="page"]')
+
   test('marks the current page (built pages are served with a trailing slash)', async ({ page }) => {
-    await page.goto('/ko/fast')
-    await expect(page.locator('.nav-link.active')).toHaveText('노말 기술')
     await page.goto('/ko/pokemon?p=swampert')
-    await expect(page.locator('.nav-link.active')).toHaveText('포켓몬')
-    await page.goto('/en')
-    await expect(page.locator('.nav-link.active')).toHaveText('Charged Move')
+    await expect(current(page)).toHaveText('포켓몬')
+    await page.goto('/ko/type')
+    await expect(current(page)).toHaveText('상성표')
+    await page.goto('/en/team')
+    await expect(current(page)).toHaveText('Team')
+  })
+
+  test('both move charts mark the one chart item, which links to the charged chart', async ({ page }) => {
+    for (const path of ['/ko', '/ko/fast']) {
+      await page.goto(path)
+      await expect(current(page)).toHaveCount(1)
+      await expect(current(page)).toHaveText('기술 차트')
+      await expect(current(page)).toHaveAttribute('href', '/ko')
+    }
+    await expect(page.locator('.nav-link')).toHaveText(['기술 차트', '기술 도감', '포켓몬', '팀', '상성표'])
+    await page.goto('/en/fast')
+    await expect(current(page)).toHaveText('Charts')
+  })
+
+  test('one set of links: a bottom tab bar on touch, header tabs on desktop', async ({ page, isMobile }) => {
+    await page.goto('/ko/fast')
+    const links = page.locator('.nav-link')
+    await expect(links).toHaveCount(5)
+    const vp = page.viewportSize()!
+    const header = (await page.locator('.brand').boundingBox())!
+    const main = (await page.locator('.main').boundingBox())!
+    const boxes = await links.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))
+    for (const b of boxes) {
+      // every link wholly on screen: nothing scrolled or clipped away
+      expect(b.left).toBeGreaterThanOrEqual(0)
+      expect(b.right).toBeLessThanOrEqual(vp.width + 0.5)
+      expect(b.width).toBeGreaterThan(0)
+      if (isMobile) {
+        expect(b.top).toBeGreaterThanOrEqual(main.y + main.height - 1) // under the scrolling content
+        expect(b.bottom).toBeGreaterThan(vp.height - 2) // flush with the screen's bottom
+        expect(b.height).toBeGreaterThanOrEqual(44)
+      } else {
+        expect(b.bottom).toBeLessThanOrEqual(main.y + 1) // in the header, above the content
+        expect(b.top).toBeLessThan(header.y + header.height)
+      }
+    }
+    if (isMobile) {
+      const bar = page.locator('.nav-links')
+      expect(await bar.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
+      // the language switch stays in the header, not in the tab bar
+      expect((await page.locator('.lang').boundingBox())!.y).toBeLessThan(main.y)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+  })
+
+  test('the language switch is a pair of text links that keep the page', async ({ page }) => {
+    await page.goto('/ko/fast')
+    const lang = page.getByRole('group', { name: '언어' })
+    await expect(lang.getByRole('link')).toHaveText(['한국어', 'English'])
+    await expect(lang.getByRole('link', { name: '한국어' })).toHaveAttribute('aria-current', 'true')
+    await expect(lang.locator('img')).toHaveCount(0)
+    await lang.getByRole('link', { name: 'English' }).click()
+    await expect(page).toHaveURL(/\/en\/fast\/?$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.locator('.axis-title').first()).toHaveText('DPT')
+    const en = page.getByRole('group', { name: 'Language' })
+    await expect(en.getByRole('link', { name: 'English' })).toHaveAttribute('aria-current', 'true')
+    await expect(current(page)).toHaveText('Charts')
+    await en.getByRole('link', { name: '한국어' }).click()
+    await expect(page).toHaveURL(/\/ko\/fast\/?$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
   })
 })

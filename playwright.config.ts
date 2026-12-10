@@ -4,7 +4,8 @@ import { defineConfig, devices } from '@playwright/test'
 // `astro preview`, so build first: `npm run build && npm run e2e`.
 // A port of its own: on Astro's default (4321) a running `astro dev` would be reused
 // and the suite would silently test the dev server instead of the build.
-const PORT = 4387
+// E2E_PORT overrides it, so several checkouts (worktrees) can run the suite at once.
+const PORT = Number(process.env.E2E_PORT) || 4387
 
 export default defineConfig({
   testDir: 'e2e',

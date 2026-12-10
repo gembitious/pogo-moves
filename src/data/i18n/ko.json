@@ -19,8 +19,17 @@
     "move": "기술 도감",
     "team": "팀 커버리지"
   },
+  "menu": {
+    "label": "메뉴",
+    "charts": "기술 차트",
+    "move": "기술 도감",
+    "pokemon": "포켓몬",
+    "team": "팀",
+    "type": "상성표",
+    "language": "언어"
+  },
   "common": {
-    "allType": "타입 전체",
+    "allType": "전체",
     "attacker": "공격하는 타입",
     "defender": "방어하는 타입",
     "error": "불러오기 실패",
@@ -31,6 +40,14 @@
     "type": "타입",
     "tapCell": "셀을 클릭하면 상성이 표시됩니다",
     "compare": "비교"
+  },
+  "explorer": {
+    "category": "기술 분류",
+    "fast": "노말",
+    "charged": "스페셜",
+    "mode": "모드",
+    "view": "보기",
+    "typeFilter": "타입 필터"
   },
   "move": {
     "damage": "위력",
