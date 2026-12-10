@@ -29,3 +29,7 @@ yarn-error.log*
 
 # JetBrains IDE
 .idea
+
+# playwright
+/test-results
+/playwright-report

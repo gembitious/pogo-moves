@@ -1,0 +1,99 @@
+/* ---- navigation -------------------------------------------------------- */
+.nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #ffffff14;
+}
+
+.brand img {
+  display: block;
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 8px;
+}
+
+.nav-link {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--secondary);
+  color: var(--white);
+  transition: filter 0.15s ease;
+}
+
+.nav-link:hover {
+  filter: brightness(1.12);
+}
+
+.nav-link.active {
+  background: var(--primary);
+}
+
+.lang {
+  display: flex;
+  gap: 6px;
+  padding-left: 4px;
+}
+
+.lang img {
+  display: block;
+  border-radius: 2px;
+  opacity: 0.65;
+  transition: opacity 0.15s ease;
+}
+
+.lang a:hover img,
+.lang a:focus img {
+  opacity: 1;
+}
+
+/* On phones the links become a single horizontal-scroll strip (brand stays put,
+   scrollbar hidden via .scroll-hidden) instead of wrapping to 2–3 rows. */
+@media (max-width: 640px) {
+  .nav {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  .brand img {
+    height: 26px;
+  }
+  .nav-links {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  .nav-link {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .lang img {
+    width: 22px;
+    height: 15px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .brand img {
+    height: 44px;
+  }
+  .nav-link {
+    font-size: 15px;
+    padding: 7px 14px;
+  }
+}

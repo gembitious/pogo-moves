@@ -3,9 +3,8 @@
 // (bulk = Atk×Def×⌊HP⌋ at the highest level that stays under the cap). This is the
 // same standard computation pvpoke / pvpivs do; we just do it ourselves.
 import { CPM } from './cpm'
-import type { League } from './rankings'
+import { CP_CAPS, type League } from './leagues'
 
-export const CP_CAPS: Record<League, number> = { gl: 1500, ul: 2500, ml: 10000 }
 const DEFAULT_MAX_LEVEL = 50 // meta standard (best-buddy L51 excluded)
 
 export interface IvSpread {

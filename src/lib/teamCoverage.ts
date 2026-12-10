@@ -2,14 +2,7 @@
 // defensive weaknesses (the thing that loses you a set) and its offensive STAB
 // coverage gaps, from the canonical type chart we already ship.
 import { POKEMON_TYPES, type PokemonType } from './types'
-import { EFFECT_MULTIPLIER, getEffectiveness } from './typeEffectiveness'
-
-// How much damage a defender of these type(s) takes from an attacking type.
-export function defMultiplier(atk: PokemonType, defTypes: PokemonType[]): number {
-  let m = 1
-  for (const d of defTypes) m *= EFFECT_MULTIPLIER[getEffectiveness(atk, d)]
-  return m
-}
+import { getEffectiveness, typeMultiplier } from './typeEffectiveness'
 
 export interface DefenseRow {
   type: PokemonType // attacking type
@@ -21,7 +14,7 @@ export interface DefenseRow {
 // Per attacking type, how each member fares (+ how many are weak — the shared risk).
 export function teamDefense(team: PokemonType[][]): DefenseRow[] {
   return POKEMON_TYPES.map((atk) => {
-    const mults = team.map((types) => defMultiplier(atk, types))
+    const mults = team.map((types) => typeMultiplier(atk, types))
     return {
       type: atk,
       mults,

@@ -1,0 +1,46 @@
+/* ---- one move as a row: type icon, name, stat readout ------------------- */
+.mv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border-left: 3px solid;
+  background: var(--surface);
+  color: inherit;
+  transition: background 0.1s ease;
+}
+.mv-row:hover {
+  background: #0c3a4b;
+}
+.mv-type {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.mv-name {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mv-stats {
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--gray-1);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ★ recommended (pvpoke moveset) */
+.mv-rec {
+  color: var(--primary);
+  font-size: 12px;
+}

@@ -1,0 +1,144 @@
+import { expect, param, test } from './fixtures'
+
+test.describe('pokemon page', () => {
+  test('?p= restores the species card with stats, moves and move counts', async ({ page }) => {
+    await page.goto('/ko/pokemon?p=swampert')
+    await expect(page.locator('.dex-name')).toContainText('대짱이')
+    await expect(page.locator('.dex-stat')).toHaveCount(3)
+    expect(await page.locator('.dex-moves .mv-row').count()).toBeGreaterThan(3)
+    await expect(page.locator('table.mc')).toBeVisible()
+  })
+
+  test('searching selects a species and writes ?p=', async ({ page }) => {
+    await page.goto('/ko/pokemon')
+    await page.locator('.poke-input').fill('이상해씨')
+    await page.getByRole('option', { name: /이상해씨/ }).first().click()
+    await expect(page.locator('.dex-name')).toContainText('이상해씨')
+    expect(param(page.url(), 'p')).toBe('bulbasaur')
+  })
+
+  test('IV checker ranks spreads and follows the league', async ({ page }) => {
+    await page.goto('/ko/pokemon?p=swampert')
+    await page.locator('.dex-iv .dex-iv-toggle').click()
+    await expect(page.locator('.iv-table tbody tr').first()).toBeVisible()
+    expect(await page.locator('.iv-table tbody tr').count()).toBeGreaterThanOrEqual(10)
+    const gl = await page.locator('.iv-yours').innerText()
+    await page.getByRole('button', { name: 'ML', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'ML', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    // 15/15/15 is rank 1 only where the CP cap doesn't bind.
+    await expect(page.locator('.iv-yours')).toContainText('#1 ')
+    expect(await page.locator('.iv-yours').innerText()).not.toBe(gl)
+  })
+
+  test('?c= restores the compare view; closing returns to the single card', async ({ page }) => {
+    await page.goto('/ko/pokemon?p=swampert&c=venusaur')
+    const cmp = page.locator('.dex-card.cmp')
+    await expect(cmp).toBeVisible()
+    await expect(cmp.locator('.cmp-name')).toHaveText([/대짱이/, /이상해꽃/])
+    await expect(cmp.locator('.cmp-bp-row')).toHaveCount(2)
+    await cmp.locator('.cmp-topbar .dex-clear').click()
+    await expect(cmp).toBeHidden()
+    await expect(page.locator('.dex-name')).toContainText('대짱이')
+    expect(param(page.url(), 'c')).toBeNull()
+    expect(param(page.url(), 'p')).toBe('swampert')
+  })
+
+  test('a move row deep-links to its chart panel', async ({ page }) => {
+    await page.goto('/ko/pokemon?p=swampert')
+    await expect(page.locator('.dex-moves .mv-row[href="/ko/fast?m=mud_shot"]')).toBeVisible()
+    await expect(page.locator('.dex-moves .mv-row[href="/ko?m=earthquake"]')).toBeVisible()
+  })
+})
+
+test.describe('move page', () => {
+  test('?m= restores the move detail with its users and league picks', async ({ page }) => {
+    await page.goto('/ko/move?m=counter')
+    await expect(page.locator('.mv-detail h2')).toHaveText('카운터')
+    await expect(page.locator('.mv-detail-stats span').first()).toContainText('위력')
+    const sections = page.locator('.mv-sec')
+    await expect(sections.nth(0).locator('.poke-card').first()).toBeVisible()
+    await expect(sections.nth(0).locator('.poke-card').first()).toHaveAttribute('href', /\/ko\/pokemon\?p=/)
+    await expect(sections.nth(1).locator('.league-btn')).toHaveCount(3)
+  })
+
+  test('searching selects a move and writes ?m=', async ({ page }) => {
+    await page.goto('/en/move')
+    await page.locator('.poke-input').fill('Acid Spray')
+    await page.getByRole('option', { name: /Acid Spray/ }).click()
+    await expect(page.locator('.mv-detail h2')).toHaveText('Acid Spray')
+    expect(param(page.url(), 'm')).toBe('acid_spray')
+  })
+
+  test('a failed rankings load shows a retry that recovers', async ({ page }) => {
+    let fail = true
+    await page.route('**/data/rankings-gl.json', (route) => (fail ? route.abort() : route.continue()))
+    await page.goto('/ko/move?m=counter')
+    const picks = page.locator('.mv-sec').nth(1)
+    await expect(picks.locator('.retry-btn')).toBeVisible()
+    fail = false
+    await picks.locator('.retry-btn').click()
+    await expect(picks.locator('.poke-card').first()).toBeVisible()
+    await expect(picks.locator('.retry-btn')).toHaveCount(0)
+  })
+})
+
+test.describe('blocked storage', () => {
+  // Browsers that block site data throw on every localStorage access.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const blocked = () => {
+        throw new DOMException('storage is blocked', 'SecurityError')
+      }
+      Storage.prototype.getItem = blocked
+      Storage.prototype.setItem = blocked
+      Storage.prototype.removeItem = blocked
+    })
+  })
+
+  test('a selection still reaches the URL', async ({ page }) => {
+    await page.goto('/ko/pokemon')
+    await page.locator('.poke-input').fill('이상해씨')
+    await page.getByRole('option', { name: /이상해씨/ }).first().click()
+    await expect(page.locator('.dex-name')).toContainText('이상해씨')
+    expect(param(page.url(), 'p')).toBe('bulbasaur')
+  })
+
+  test('the league can still be switched', async ({ page }) => {
+    await page.goto('/ko/move?m=counter')
+    await page.getByRole('button', { name: 'UL', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'UL', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.mv-sec').nth(1).locator('.poke-card').first()).toBeVisible()
+  })
+})
+
+test.describe('team page', () => {
+  test('?t= restores the team; removing a member updates the param', async ({ page }) => {
+    await page.goto('/ko/team?t=swampert,venusaur,skarmory')
+    await expect(page.locator('.team-chip')).toHaveCount(3)
+    await expect(page.locator('table.cov tbody tr')).toHaveCount(18)
+    await expect(page.locator('.team-off-chip')).toHaveCount(18)
+    await page.locator('.team-chip-x').first().click()
+    await expect(page.locator('.team-chip')).toHaveCount(2)
+    expect(param(page.url(), 't')).toBe('venusaur,skarmory')
+  })
+})
+
+test.describe('type chart', () => {
+  test('renders the 18×18 matrix and reads out a clicked cell', async ({ page }) => {
+    await page.goto('/ko/type')
+    await expect(page.locator('.matrix td[data-a]')).toHaveCount(324)
+    await page.locator('td[data-a="water"][data-d="fire"]').click()
+    await expect(page.locator('.type-readout')).toContainText('×1.6')
+  })
+})
+
+test.describe('navigation', () => {
+  test('marks the current page (built pages are served with a trailing slash)', async ({ page }) => {
+    await page.goto('/ko/fast')
+    await expect(page.locator('.nav-link.active')).toHaveText('노말 기술')
+    await page.goto('/ko/pokemon?p=swampert')
+    await expect(page.locator('.nav-link.active')).toHaveText('포켓몬')
+    await page.goto('/en')
+    await expect(page.locator('.nav-link.active')).toHaveText('Charged Move')
+  })
+})

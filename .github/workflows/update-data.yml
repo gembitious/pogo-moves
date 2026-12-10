@@ -1,7 +1,7 @@
 name: Update data
 
-# Refresh src/data/moves.json (GAME_MASTER stats) + src/data/pokemon.json (pvpoke
-# roster) + the generated indexes on a schedule, verify the result, then open a PR and
+# Refresh src/data/moves.json (GAME_MASTER stats) + the generated species indexes and
+# league rankings (pvpoke) on a schedule, verify the result, then open a PR and
 # auto-merge it so the refresh actually reaches production.
 #
 # Why verification runs HERE instead of relying on ci.yml: a PR opened with GITHUB_TOKEN
@@ -48,7 +48,6 @@ jobs:
         run: |
           set -eo pipefail
           npm run build-data -- --write | tee /tmp/build-data.log
-      - run: npm run build-pokemon-data -- --write # pokemon.json roster from pvpoke
       - run: npm run build-cpm # cpm.ts (level caps / CP multipliers)
       - name: Fetch missing sprites (best effort)
         # New species otherwise render as a type-colour fallback until someone runs this
@@ -58,7 +57,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: npm run fetch-images
-      - run: npm run build-pokemon-index # public/data indexes (after sprites, so they're indexed)
+      - run: npm run build-pokemon-index -- --write # public/data indexes from the pvpoke roster (after sprites, so they're indexed)
       - run: npm run build-rankings # pvpoke league rankings (GL/UL/ML)
 
       # ---- verify the refreshed data before it is allowed to merge ----
@@ -74,7 +73,7 @@ jobs:
       - name: Summarize what changed
         env:
           BUILD_DATA_LOG: /tmp/build-data.log
-        run: node scripts/data-change-summary.mjs > /tmp/summary.md
+        run: node scripts/data-change-summary.ts > /tmp/summary.md
 
       - name: Open, update and merge the data PR
         env:
@@ -83,7 +82,7 @@ jobs:
           AUTO_MERGE: ${{ github.event_name != 'workflow_dispatch' || inputs.merge }}
         run: |
           set -euo pipefail
-          PATHS="src/data/moves.json src/data/pokemon.json src/lib/cpm.ts public/data public/images/pokemon"
+          PATHS="src/data/moves.json src/lib/cpm.ts public/data public/images/pokemon"
           # --porcelain (not `diff --quiet`) so brand-new sprite files count as a change too.
           if [ -z "$(git status --porcelain -- $PATHS)" ]; then
             echo "No data changes."

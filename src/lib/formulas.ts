@@ -48,6 +48,12 @@ export interface RawMove<Pvp, Pve> {
 export type FastMove = RawMove<FastPvpStats, FastPveStats>
 export type ChargedMove = RawMove<ChargedPvpStats, ChargedPveStats>
 
+// The shape of src/data/moves.json.
+export interface MoveDataset {
+  fast: FastMove[]
+  charged: ChargedMove[]
+}
+
 export const round2 = (n: number) => Math.round(n * 100) / 100
 
 // Per-turn damage / energy (a PvP "turn" is a 0.5s window).

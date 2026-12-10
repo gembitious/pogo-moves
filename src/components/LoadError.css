@@ -1,0 +1,14 @@
+/* ---- retry button of the load-error state ------------------------------ */
+.retry-btn {
+  margin-left: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--secondary);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--white);
+  font-size: 12px;
+  cursor: pointer;
+}
+.retry-btn:hover {
+  filter: brightness(1.15);
+}

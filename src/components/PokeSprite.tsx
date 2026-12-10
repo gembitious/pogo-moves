@@ -2,11 +2,11 @@
 import { useState } from 'preact/hooks'
 import { TYPE_COLORS } from '@/lib/types'
 import type { PokemonEntry } from '@/lib/pokemonIndex'
-
-const base = import.meta.env.BASE_URL
+import { asset } from '@/lib/routes'
+import './PokeSprite.css'
 
 // Pokémon sprite with a type-colored {dex} placeholder when the image is
-// missing or fails to load. Shared by MoveExplorer and PokemonExplorer.
+// missing or fails to load.
 export function PokeSprite({ mon, size = 56 }: { mon: PokemonEntry; size?: number }) {
   const [err, setErr] = useState(false)
   if (!mon.sprite || err) {
@@ -20,7 +20,7 @@ export function PokeSprite({ mon, size = 56 }: { mon: PokemonEntry; size?: numbe
     <img
       class="poke-img"
       style={{ width: size, height: size }}
-      src={`${base}${mon.sprite}`}
+      src={asset(mon.sprite)}
       alt=""
       width={size}
       height={size}

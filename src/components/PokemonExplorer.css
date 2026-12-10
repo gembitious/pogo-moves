@@ -1,0 +1,358 @@
+/* ---- pokemon page ------------------------------------------------------ */
+.dex {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.dex-clear {
+  margin-left: 8px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff14;
+  color: var(--white);
+  font-size: 15px;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.dex-clear:hover {
+  background: #ffffff2b;
+}
+
+.dex-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dex-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.dex-head .poke-img,
+.dex-head .poke-ph {
+  border-radius: 16px;
+  background: #ffffff12;
+}
+.dex-id {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.dex-name {
+  font-size: 22px;
+  font-weight: 700;
+}
+.dex-num {
+  color: var(--tertiary);
+  font-size: 15px;
+  font-weight: 500;
+}
+.dex-types {
+  display: flex;
+  gap: 6px;
+}
+
+.dex-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 300px;
+}
+.dex-stat {
+  display: grid;
+  grid-template-columns: 34px 1fr 32px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.dex-stat-k {
+  color: var(--gray-1);
+}
+.dex-stat-v {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dex-bar {
+  height: 7px;
+  border-radius: 4px;
+  background: #ffffff14;
+  overflow: hidden;
+}
+.dex-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--secondary), var(--tertiary));
+}
+
+.dex-moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
+}
+.dex-moves h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--tertiary);
+}
+
+@media (max-width: 640px) {
+  .dex-moves {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- pokemon page: matchups + evolution -------------------------------- */
+.dex-matchups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mu-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.mu-label {
+  min-width: 42px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.mu-label.weak {
+  color: #ef6f6c;
+}
+.mu-label.resist {
+  color: var(--tertiary);
+}
+.mu-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 7px 0 5px;
+  border-radius: 11px;
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+.mu-chip img {
+  display: block;
+}
+
+.dex-evo h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--tertiary);
+}
+.dex-evo-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.dex-evo-member {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 64px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--gray-1);
+  font-size: 11px;
+  cursor: pointer;
+}
+.dex-evo-member .static-text {
+  max-width: 100%;
+}
+.dex-evo-member:hover {
+  background: #ffffff0f;
+}
+.dex-evo-member.current {
+  border-color: var(--secondary);
+  background: #ffffff0f;
+  color: var(--white);
+}
+
+/* ---- league score + rankings ------------------------------------------- */
+/* pvpoke's rating — muted so it reads as reference context, not our headline metric */
+.dex-score {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #ffffff14;
+  border: 1px solid #ffffff24;
+  color: var(--gray-1);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+/* small attribution tag (pvpoke) on reference data */
+.dex-src-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0.55;
+  vertical-align: middle;
+}
+.dex-mu-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dex-mu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+}
+.dex-mu h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--tertiary);
+}
+.dex-mu-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.dex-mu-mon {
+  flex: none;
+  padding: 2px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.dex-mu-mon:hover {
+  background: #ffffff0f;
+}
+@media (max-width: 640px) {
+  .dex-mu {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- move count matrix (fast moves to fire each charged) --------------- */
+.dex-mc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dex-mc h3 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tertiary);
+}
+.dex-mc-wrap {
+  overflow-x: auto;
+}
+table.mc {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.mc th,
+table.mc td {
+  padding: 4px 8px;
+  text-align: center;
+}
+table.mc tbody tr:nth-child(even) {
+  background: #ffffff08;
+}
+.mc-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+.mc-ic.sm {
+  width: 22px;
+  height: 22px;
+}
+.mc-cname {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 150px;
+  text-align: left !important;
+  font-weight: 500;
+}
+table.mc td.num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--white);
+}
+
+/* ---- IV checker toggle / compare toggle / shadow badge ----------------- */
+.dex-iv {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dex-iv-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--secondary);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--tertiary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dex-iv-toggle[aria-expanded='true'] {
+  background: var(--secondary);
+  color: #06222e;
+}
+.dex-iv-caret {
+  font-size: 9px;
+}
+
+.dex-cmp-btn {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--secondary);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tertiary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.dex-cmp-btn[aria-pressed='true'] {
+  background: var(--secondary);
+  color: #06222e;
+}
+
+.dex-shadow {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  height: 26px;
+  border-radius: 13px;
+  background: #6b3f86;
+  color: #f3e6fb;
+  font-size: 12px;
+  font-weight: 700;
+}

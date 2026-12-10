@@ -1,6 +1,8 @@
 // Selection state shared across pages. The picked Pokémon lives in the URL
 // (?p=<speciesId>) so links are shareable, and is mirrored to localStorage so it
 // also persists across in-app navigation. The open move panel uses ?m=<moveId>.
+import { getStored, setStored } from './storage'
+
 const SEL_KEY = 'pogo-poke'
 
 function write(key: string, value: string | null) {
@@ -12,13 +14,12 @@ function write(key: string, value: string | null) {
 
 export function readSelectedId(): string | null {
   if (typeof window === 'undefined') return null
-  return new URL(location.href).searchParams.get('p') ?? localStorage.getItem(SEL_KEY)
+  return new URL(location.href).searchParams.get('p') ?? getStored(SEL_KEY)
 }
 
 export function writeSelectedId(id: string | null) {
   if (typeof window === 'undefined') return
-  if (id) localStorage.setItem(SEL_KEY, id)
-  else localStorage.removeItem(SEL_KEY)
+  setStored(SEL_KEY, id || null)
   write('p', id)
 }
 

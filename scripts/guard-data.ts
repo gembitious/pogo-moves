@@ -6,44 +6,36 @@
 // Compares the regenerated files in the working tree against the committed
 // versions (HEAD), so it must run AFTER the build-* scripts and BEFORE committing.
 //
-//   node scripts/guard-data.mjs
-//   DATA_GUARD_MAX_DROP=0.2 node scripts/guard-data.mjs   # allow a larger, deliberate drop
-import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { dirname, resolve } from 'node:path'
+//   node scripts/guard-data.ts
+//   DATA_GUARD_MAX_DROP=0.2 node scripts/guard-data.ts   # allow a larger, deliberate drop
+import type { MoveDataset } from '../src/lib/formulas.ts'
+import { LEAGUES } from '../src/lib/leagues.ts'
+import { MOVES, POKEMON_INDEX, headJson, rankingsFile, readJson } from './lib/files.ts'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // `||` not `??`: an empty env var (e.g. an unset workflow input) must fall back too.
 const parsed = Number(process.env.DATA_GUARD_MAX_DROP || 0.05)
 const MAX_DROP = Number.isFinite(parsed) && parsed >= 0 && parsed <= 1 ? parsed : 0.05
 
-const head = (p) => {
-  try {
-    return JSON.parse(execFileSync('git', ['show', `HEAD:${p}`], { encoding: 'utf8', maxBuffer: 1 << 28 }))
-  } catch {
-    return null // file not committed yet (first run) → nothing to compare against
-  }
-}
-const now = (p) => JSON.parse(readFileSync(resolve(root, p), 'utf8'))
-const count = (v) => (Array.isArray(v) ? v.length : Object.keys(v).length)
+const count = (v: unknown[] | object) => (Array.isArray(v) ? v.length : Object.keys(v).length)
 
-// [label, path, sizer, allowed fractional drop]
-const CHECKS = [
-  ['roster (pokemon.json)', 'src/data/pokemon.json', count, MAX_DROP],
-  ['index (pokemon-index.json)', 'public/data/pokemon-index.json', count, MAX_DROP],
-  ['rankings GL', 'public/data/rankings-gl.json', count, MAX_DROP],
-  ['rankings UL', 'public/data/rankings-ul.json', count, MAX_DROP],
-  ['rankings ML', 'public/data/rankings-ml.json', count, MAX_DROP],
+interface Check {
+  label: string
+  path: string
+  size: (data: any) => number
+  allow: number // allowed fractional drop
+}
+const CHECKS: Check[] = [
+  { label: 'index (pokemon-index.json)', path: POKEMON_INDEX, size: count, allow: MAX_DROP },
+  ...LEAGUES.map((l) => ({ label: `rankings ${l.toUpperCase()}`, path: rankingsFile(l), size: count, allow: MAX_DROP })),
   // build-data preserves the existing move roster, so these can only grow — any drop is a bug.
-  ['fast moves', 'src/data/moves.json', (m) => m.fast.length, 0],
-  ['charged moves', 'src/data/moves.json', (m) => m.charged.length, 0],
+  { label: 'fast moves', path: MOVES, size: (m: MoveDataset) => m.fast.length, allow: 0 },
+  { label: 'charged moves', path: MOVES, size: (m: MoveDataset) => m.charged.length, allow: 0 },
 ]
 
-const failures = []
-for (const [label, path, size, allow] of CHECKS) {
-  const cur = size(now(path))
-  const prev = head(path)
+const failures: string[] = []
+for (const { label, path, size, allow } of CHECKS) {
+  const cur = size(readJson(path))
+  const prev = headJson(path) // null → not committed yet (first run), nothing to compare against
   const before = prev ? size(prev) : null
   let status = 'ok'
   if (cur === 0) {

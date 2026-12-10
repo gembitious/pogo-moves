@@ -1,16 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { defMultiplier, teamDefense, teamOffense } from './teamCoverage'
-
-describe('defMultiplier', () => {
-  it('multiplies effectiveness across a defender’s types', () => {
-    // fire/ground takes double super-effective from water
-    expect(defMultiplier('water', ['fire', 'ground'])).toBeCloseTo(2.56, 5)
-    // grass vs water/flying: SE × resisted = neutral
-    expect(defMultiplier('grass', ['water', 'flying'])).toBeCloseTo(1, 5)
-    // single resist
-    expect(defMultiplier('fire', ['water'])).toBeCloseTo(0.625, 5)
-  })
-})
+import { teamDefense, teamOffense } from './teamCoverage'
 
 describe('teamDefense', () => {
   it('counts how many members are weak to each attacking type', () => {

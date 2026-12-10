@@ -2,37 +2,31 @@
 // Compares the committed state (HEAD) against the regenerated files in the working
 // tree, so it must run AFTER the build-* scripts and BEFORE committing.
 //
-//   node scripts/data-change-summary.mjs > summary.md
-import { execFileSync } from 'node:child_process'
+//   node scripts/data-change-summary.ts > summary.md
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { dirname, resolve } from 'node:path'
+import type { MoveDataset } from '../src/lib/formulas.ts'
+import { LEAGUES } from '../src/lib/leagues.ts'
+import type { PokemonEntry } from '../src/lib/pokemonIndex.ts'
+import type { Rankings } from '../src/lib/rankings.ts'
+import { MOVES, POKEMON_INDEX, headJson, rankingsFile, readJson } from './lib/files.ts'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const MAX = 15 // cap listed ids so the PR body stays skimmable
 
-const head = (p) => {
+// The regenerated working-tree file, or null if it's missing/unreadable.
+function now<T>(path: string): T | null {
   try {
-    return JSON.parse(execFileSync('git', ['show', `HEAD:${p}`], { encoding: 'utf8', maxBuffer: 1 << 28 }))
+    return readJson<T>(path)
   } catch {
     return null
   }
 }
-const now = (p) => {
-  try {
-    return JSON.parse(readFileSync(resolve(root, p), 'utf8'))
-  } catch {
-    return null
-  }
-}
-const list = (ids) => (ids.length > MAX ? `${ids.slice(0, MAX).join(', ')} … (+${ids.length - MAX})` : ids.join(', '))
-const out = []
+const list = (ids: string[]) => (ids.length > MAX ? `${ids.slice(0, MAX).join(', ')} … (+${ids.length - MAX})` : ids.join(', '))
+const out: string[] = []
 const say = (s = '') => out.push(s)
 
 // ---- roster / index ------------------------------------------------------
-const IDX = 'public/data/pokemon-index.json'
-const a = head(IDX)
-const b = now(IDX)
+const a = headJson<PokemonEntry[]>(POKEMON_INDEX)
+const b = now<PokemonEntry[]>(POKEMON_INDEX)
 if (a && b) {
   const am = new Map(a.map((p) => [p.id, p]))
   const bm = new Map(b.map((p) => [p.id, p]))
@@ -63,18 +57,20 @@ if (a && b) {
 }
 
 // ---- move stats ----------------------------------------------------------
-const MOVES = 'src/data/moves.json'
-const ma = head(MOVES)
-const mb = now(MOVES)
+const ma = headJson<MoveDataset>(MOVES)
+const mb = now<MoveDataset>(MOVES)
 if (ma && mb) {
-  const flat = (m) => [...m.fast.map((x) => ['fast', x]), ...m.charged.map((x) => ['charged', x])]
-  const am = new Map(flat(ma).map(([k, m]) => [`${k}:${m.id}`, m]))
-  const bm = new Map(flat(mb).map(([k, m]) => [`${k}:${m.id}`, m]))
-  const added = [...bm.keys()].filter((k) => !am.has(k)).map((k) => k.split(':')[1])
-  const removed = [...am.keys()].filter((k) => !bm.has(k)).map((k) => k.split(':')[1])
-  const changed = [...bm.entries()]
-    .filter(([k, m]) => am.has(k) && JSON.stringify([am.get(k).pvp, am.get(k).pve]) !== JSON.stringify([m.pvp, m.pve]))
-    .map(([k]) => k.split(':')[1])
+  // "<category>:<id>" -> the move's stat blocks, serialized for comparison
+  const stats = (m: MoveDataset) =>
+    new Map(
+      (['fast', 'charged'] as const).flatMap((k) => m[k].map((x): [string, string] => [`${k}:${x.id}`, JSON.stringify([x.pvp, x.pve])])),
+    )
+  const am = stats(ma)
+  const bm = stats(mb)
+  const idOf = (key: string) => key.split(':')[1]
+  const added = [...bm.keys()].filter((k) => !am.has(k)).map(idOf)
+  const removed = [...am.keys()].filter((k) => !bm.has(k)).map(idOf)
+  const changed = [...bm.entries()].filter(([k, s]) => am.has(k) && am.get(k) !== s).map(([k]) => idOf(k))
 
   say('### 기술')
   if (!added.length && !removed.length && !changed.length) say('- 스탯 변경 없음 (밸런스 변경 없었음)')
@@ -87,11 +83,10 @@ if (ma && mb) {
 // ---- pvpoke league rankings ---------------------------------------------
 // These are a derived snapshot that pvpoke rescores wholesale each week, so report
 // deltas rather than expecting anyone to read the diff.
-const rows = []
-for (const lg of ['gl', 'ul', 'ml']) {
-  const p = `public/data/rankings-${lg}.json`
-  const ra = head(p)
-  const rb = now(p)
+const rows: string[] = []
+for (const lg of LEAGUES) {
+  const ra = headJson<Rankings>(rankingsFile(lg))
+  const rb = now<Rankings>(rankingsFile(lg))
   if (!ra || !rb) continue
   const shared = Object.keys(ra).filter((k) => k in rb)
   const score = shared.filter((k) => ra[k].score !== rb[k].score).length
@@ -102,7 +97,7 @@ if (rows.length) {
   say('### 리그 랭킹 (pvpoke 산출물 — diff 대신 증감으로 확인)')
   say('| 리그 | 엔트리 | 점수 변경 | 추천 기술셋 변경 |')
   say('| --- | --- | --- | --- |')
-  rows.forEach(say)
+  rows.forEach((r) => say(r))
   say()
 }
 
@@ -120,7 +115,7 @@ if (LOG) {
       say('<details><summary>무브 파이프라인 리포트 — 미매핑 · 한글명 없어 스킵된 신규 무브</summary>')
       say()
       say('```')
-      report.forEach(say)
+      report.forEach((l) => say(l))
       say('```')
       say('</details>')
       say()
