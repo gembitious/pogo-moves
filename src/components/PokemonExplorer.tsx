@@ -207,7 +207,7 @@ export default function PokemonExplorer({ locale, dict }: Props) {
   return (
     <div class="dex">
       <PokemonSearch list={index?.list} locale={locale} dict={dict} onSelect={selectPoke} className="dex-search" />
-      <LeagueBar league={league} onPick={pickLeague} />
+      <LeagueBar league={league} onPick={pickLeague} label={dict.common.league} />
 
       {addingB && !pokeB && (
         <PokemonSearch

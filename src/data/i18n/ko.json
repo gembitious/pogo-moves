@@ -29,6 +29,7 @@
     "language": "언어"
   },
   "common": {
+    "league": "리그",
     "allType": "전체",
     "attacker": "공격하는 타입",
     "defender": "방어하는 타입",

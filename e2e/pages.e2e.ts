@@ -78,6 +78,17 @@ test.describe('pokemon page', () => {
       .toEqual(isMobile ? ['dex-iv', 'dex-evo'] : ['dex-evo', 'dex-iv'])
   })
 
+  test('the last control clears the bottom of .main', async ({ page }) => {
+    await page.goto('/ko/pokemon?p=swampert')
+    const toggles = page.locator('.dex-toggle')
+    await expect(toggles.first()).toBeVisible()
+    const main = page.locator('.main')
+    await main.evaluate((e) => e.scrollTo(0, e.scrollHeight))
+    const last = (await toggles.last().boundingBox())!
+    const box = (await main.boundingBox())!
+    expect(last.y + last.height).toBeLessThanOrEqual(box.y + box.height - 8)
+  })
+
   test('a move row deep-links to its chart panel', async ({ page }) => {
     await page.goto('/ko/pokemon?p=swampert')
     await expect(page.locator('.dex-moves .mv-row[href="/ko/fast?m=mud_shot"]')).toBeVisible()
@@ -94,6 +105,7 @@ test.describe('move page', () => {
     await expect(sections.nth(0).locator('.poke-card').first()).toBeVisible()
     await expect(sections.nth(0).locator('.poke-card').first()).toHaveAttribute('href', /\/ko\/pokemon\?p=/)
     await expect(sections.nth(1).locator('.league-btn')).toHaveCount(3)
+    await expect(page.getByRole('group', { name: '리그' })).toBeVisible()
   })
 
   test('searching selects a move and writes ?m=', async ({ page }) => {

@@ -119,7 +119,7 @@ export default function MovePage({ locale, dict }: Props) {
           <section class="mv-sec">
             <div class="mv-sec-head">
               <h3>{dict.move.recBy}</h3>
-              <LeagueBar league={league} onPick={pickLeague} />
+              <LeagueBar league={league} onPick={pickLeague} label={dict.common.league} />
             </div>
             {!ranks ? (
               ranksError ? (

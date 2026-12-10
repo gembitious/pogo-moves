@@ -29,6 +29,7 @@
     "language": "Language"
   },
   "common": {
+    "league": "League",
     "allType": "All",
     "attacker": "Attacker",
     "defender": "Defender",

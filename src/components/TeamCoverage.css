@@ -248,7 +248,7 @@ table.cov thead .cov-sum {
 }
 table.cov .cov-sum.hot,
 table.cov tr.shared .cov-tname {
-  color: #ff8a7a;
+  color: var(--bad);
 }
 tr.shared .cov-tname {
   font-weight: 700;

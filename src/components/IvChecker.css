@@ -58,13 +58,13 @@
   font-weight: 700;
 }
 .iv-cmp.win {
-  color: #7ee0a0;
+  color: var(--good);
 }
 .iv-cmp.tie {
   color: var(--mute);
 }
 .iv-cmp.lose {
-  color: #ff9b9b;
+  color: var(--bad);
 }
 
 .iv-table {

@@ -19,7 +19,8 @@
      </nav>
    Show every option, never only "the value you'd switch to".
 
-   BUTTON — do something.
+   BUTTON — do something. A button that switches something on and off reports it
+   with aria-pressed; while on, its outline turns --ink.
      <button class="btn">Compare</button>               outline (default)
      <button class="btn btn-primary">Copy</button>      filled teal — the one main action of a view
      <a class="btn btn-link" href="…">Details →</a>     text only, teal
@@ -127,6 +128,9 @@
 
 .btn:hover {
   border-color: var(--mute);
+}
+.btn[aria-pressed='true'] {
+  border-color: var(--ink);
 }
 
 .btn:focus-visible {

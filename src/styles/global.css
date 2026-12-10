@@ -25,6 +25,8 @@
   --ink: #e6eef2; /* main text; fill of a selected segment */
   --on-ink: #07202b; /* text on an --ink or teal fill */
   --mute: #8fa9b6; /* secondary text, unselected options */
+  --good: #7ee0a0; /* a win, an advantage */
+  --bad: #ff8a7a; /* a weakness, a loss */
   --link: #5cc4dd; /* text-only link / link button */
   --radius: 4px; /* every control; the round pill shape is for type badges only */
   --ctl-h: 36px; /* control height (44px on touch screens, below) */
@@ -134,9 +136,8 @@ a {
   display: grid;
   place-items: center;
   padding: 48px 0;
-  color: var(--gray-1);
-  font-size: 14px;
-  opacity: 0.75;
+  color: var(--mute);
+  font-size: var(--fs-m);
 }
 
 /* "n Pokémon" count next to a section heading: quiet text, no box */

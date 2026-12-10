@@ -226,10 +226,10 @@
   text-align: right;
 }
 .cmp-bp-dmg.se {
-  color: #7ee0a0;
+  color: var(--good);
 }
 .cmp-bp-dmg.res {
-  color: #ff9b9b;
+  color: var(--bad);
 }
 .cmp-bp-next {
   flex: none;
