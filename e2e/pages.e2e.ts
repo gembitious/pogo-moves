@@ -117,10 +117,43 @@ test.describe('team page', () => {
     await page.goto('/ko/team?t=swampert,venusaur,skarmory')
     await expect(page.locator('.team-chip')).toHaveCount(3)
     await expect(page.locator('table.cov tbody tr')).toHaveCount(18)
-    await expect(page.locator('.team-off-chip')).toHaveCount(18)
+    // water/ground + grass/poison + steel/flying STAB misses these six
+    await expect(page.locator('.team-miss .dex-type')).toHaveText(['노말', '비행', '에스퍼', '고스트', '드래곤', '악'])
     await page.locator('.team-chip-x').first().click()
     await expect(page.locator('.team-chip')).toHaveCount(2)
     expect(param(page.url(), 't')).toBe('venusaur,skarmory')
+    // without Swampert's water/ground STAB, fire, electric, poison and steel drop out of coverage
+    await expect(page.locator('.team-miss .dex-type')).toHaveText(['노말', '불꽃', '전기', '독', '비행', '에스퍼', '고스트', '드래곤', '악', '강철'])
+  })
+
+  test('offense names the types the team cannot hit apart from the ones it covers', async ({ page }) => {
+    await page.goto('/ko/team?t=swampert,venusaur,skarmory,azumarill')
+    const miss = page.locator('.team-miss')
+    const hit = page.locator('.team-hit')
+    await expect(miss.locator('h4')).toHaveText('약점을 못 찌르는 타입4')
+    await expect(miss.locator('.dex-type')).toHaveText(['노말', '비행', '에스퍼', '고스트'])
+    for (const badge of await miss.locator('.dex-type').all()) await expect(badge).toBeVisible()
+    await expect(hit.locator('h4')).toHaveText('커버하는 타입14')
+
+    const missed = await miss.locator('.dex-type').allTextContents()
+    const covered = await hit.locator('.dex-type').allTextContents()
+    expect(covered).toHaveLength(14)
+    expect(covered).toContain('물')
+    // two disjoint groups that together name all 18 types exactly once
+    expect(missed.length + covered.length).toBe(18)
+    expect(new Set([...missed, ...covered]).size).toBe(18)
+    // the heading no longer repeats the covered count as "n/18"
+    await expect(page.locator('.team-off h3')).not.toContainText('/18')
+  })
+
+  test('offense says so when a group is empty', async ({ page }) => {
+    await page.goto('/en/team?t=snorlax') // Normal STAB hits nothing super-effectively
+    await expect(page.locator('.team-miss .dex-type')).toHaveCount(18)
+    await expect(page.locator('.team-hit .dex-type')).toHaveCount(0)
+    await expect(page.locator('.team-hit .team-none')).toHaveText('No type is hit super-effectively')
+    await page.goto('/en/team?t=swampert,mamoswine,machamp,gengar,venusaur,togekiss')
+    await expect(page.locator('.team-hit .dex-type')).toHaveCount(18)
+    await expect(page.locator('.team-miss .team-none')).toHaveText('Your team hits every type super-effectively')
   })
 })
 

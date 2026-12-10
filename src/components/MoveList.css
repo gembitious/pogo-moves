@@ -1,4 +1,7 @@
 /* ---- move list view ---------------------------------------------------- */
+/* A plain table: hairlines between rows, muted sortable headers (the sorted
+   one in --ink), no tinted rows. A selected Pokémon's moves get an --ink bar,
+   the rest fade — the same "stand out / fade" the chart uses. */
 .move-list {
   height: 100%;
   overflow: auto;
@@ -6,20 +9,27 @@
 .move-list table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  color: var(--ink);
+  font-size: var(--fs-m);
 }
 .move-list thead th {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 6px 10px;
+  height: var(--ctl-h);
+  padding: 0 10px;
+  border-bottom: 1px solid var(--ctl);
   background: var(--bg);
-  color: var(--tertiary);
+  color: var(--mute);
+  font-size: var(--fs-s);
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
-  cursor: pointer;
   user-select: none;
+}
+.move-list thead th[aria-sort='ascending'],
+.move-list thead th[aria-sort='descending'] {
+  color: var(--ink);
 }
 .move-list th.num,
 .move-list td.num {
@@ -27,14 +37,16 @@
   font-variant-numeric: tabular-nums;
 }
 .move-list tbody tr {
-  border-top: 1px solid #ffffff14;
+  border-bottom: 1px solid var(--line);
   cursor: pointer;
 }
-.move-list tbody tr:hover {
-  background: #ffffff0d;
+.move-list tbody tr:hover .mv-cell-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .move-list td {
-  padding: 5px 10px;
+  height: var(--ctl-h);
+  padding: 0 10px;
   white-space: nowrap;
 }
 .move-list .mv-cell-name {
@@ -46,20 +58,21 @@
 .move-list .mv-type-ic {
   display: block;
 }
-.move-list tbody tr.hl {
-  background: #ffffff1a;
-}
 .move-list tbody tr.hl td:first-child {
-  box-shadow: inset 3px 0 0 var(--primary);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+.move-list tbody tr.hl .mv-cell-name {
+  font-weight: 700;
 }
 .move-list tbody tr.dim {
   opacity: 0.4;
 }
 
-/* sortable column headers are real buttons */
+/* sortable column headers are real buttons, the full header height */
 .move-list .th-sort {
   display: inline-flex;
   align-items: center;
+  height: var(--ctl-h);
   padding: 0;
   border: none;
   background: transparent;
@@ -67,16 +80,28 @@
   font: inherit;
   cursor: pointer;
 }
+.move-list .th-sort:hover {
+  color: var(--ink);
+}
+.move-list .th-sort:focus-visible {
+  outline: 2px solid var(--tertiary);
+  outline-offset: -2px;
+}
 
 /* ---- move list: compare ------------------------------------------------ */
-.mv-cmp-th {
-  width: 28px;
-}
-.mv-cmp-td {
-  width: 28px;
+.move-list .mv-cmp-th,
+.move-list .mv-cmp-td {
+  width: 36px;
+  padding: 0 4px 0 8px;
   text-align: center;
 }
+/* a checked box is a selection: drawn in --ink like a chosen segment */
 .mv-cmp-td input {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
+  accent-color: var(--ink);
   cursor: pointer;
 }
 .mv-compare {
@@ -85,29 +110,53 @@
   width: 100%;
   margin-top: 8px;
   border-collapse: collapse;
-  background: #0a2c3af2;
-  border-top: 2px solid var(--secondary);
-  font-size: 13px;
+  border-top: 1px solid var(--ctl);
+  background: var(--bg);
+  color: var(--mute);
+  font-size: var(--fs-m);
 }
 .mv-compare th,
 .mv-compare td {
-  padding: 5px 10px;
+  height: 32px;
+  padding: 0 10px;
   text-align: left;
   white-space: nowrap;
 }
 .mv-compare thead th {
-  color: var(--tertiary);
+  color: var(--ink);
   font-weight: 600;
 }
 .mv-compare tbody th {
-  color: var(--gray-1);
+  font-size: var(--fs-s);
   font-weight: 500;
 }
 .mv-compare td.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+/* the better value of each pair: bright and bold, the other stays muted */
 .mv-compare td.win {
-  color: var(--primary);
+  color: var(--ink);
   font-weight: 700;
+}
+.mv-compare thead th + th {
+  text-align: right;
+}
+
+/* phones: tighter cells so all six columns fit a 360px-wide screen */
+@media (max-width: 640px) {
+  .move-list thead th,
+  .move-list td,
+  .mv-compare th,
+  .mv-compare td {
+    padding: 0 6px;
+  }
+  .move-list .mv-cmp-th,
+  .move-list .mv-cmp-td {
+    width: 28px;
+    padding: 0 2px 0 0;
+  }
+  .move-list .mv-cell-name {
+    max-width: 112px;
+  }
 }

@@ -1,10 +1,11 @@
 /** @jsxImportSource preact */
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { TYPE_COLORS, type PokemonType } from '@/lib/types'
+import type { PokemonType } from '@/lib/types'
 import { fmt, type Dictionary, type Locale } from '@/lib/i18n'
 import type { PokemonEntry } from '@/lib/pokemonIndex'
 import { LoadError } from './LoadError'
 import { PokeCard } from './PokeCard'
+import { TypeIcon } from './TypeIcon'
 import './MovePanel.css'
 
 interface Props {
@@ -69,11 +70,11 @@ export function MovePanel({ point, mons, loading, loadErr, shadowLocked, locale,
           }
         }}
       >
-        <button class="panel-close" onClick={onClose} aria-label={dict.panel.close}>
+        <button type="button" class="panel-close" onClick={onClose} aria-label={dict.panel.close}>
           ×
         </button>
         <div class="panel-head">
-          <span class="panel-dot" style={{ background: TYPE_COLORS[point.type] }} />
+          <TypeIcon class="panel-type" type={point.type} size={20} dict={dict} />
           <strong>{point.label}</strong>
         </div>
         <div class="panel-stats">
@@ -82,12 +83,12 @@ export function MovePanel({ point, mons, loading, loadErr, shadowLocked, locale,
           ))}
         </div>
         {detailHref && (
-          <a class="panel-details" href={detailHref}>
+          <a class="btn btn-link panel-details" href={detailHref}>
             {dict.panel.details} →
           </a>
         )}
         {!showMons ? (
-          <button class="panel-show-mons" onClick={() => setShowMons(true)} aria-expanded={false}>
+          <button type="button" class="btn panel-show-mons" onClick={() => setShowMons(true)} aria-expanded={false}>
             <span>
               {dict.panel.showUsedBy}
               {mons && <span class="panel-show-count">{fmt(dict.panel.count, { n: mons.length })}</span>}

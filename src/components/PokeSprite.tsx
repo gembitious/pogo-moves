@@ -1,6 +1,6 @@
 /** @jsxImportSource preact */
 import { useState } from 'preact/hooks'
-import { TYPE_COLORS } from '@/lib/types'
+import { TYPE_COLORS, TYPE_TEXT } from '@/lib/types'
 import type { PokemonEntry } from '@/lib/pokemonIndex'
 import { asset } from '@/lib/routes'
 import './PokeSprite.css'
@@ -11,7 +11,10 @@ export function PokeSprite({ mon, size = 56 }: { mon: PokemonEntry; size?: numbe
   const [err, setErr] = useState(false)
   if (!mon.sprite || err) {
     return (
-      <span class="poke-ph" style={{ width: size, height: size, fontSize: Math.max(9, size * 0.22), background: TYPE_COLORS[mon.types[0]] }}>
+      <span
+        class="poke-ph"
+        style={{ width: size, height: size, fontSize: Math.max(12, Math.round(size * 0.22)), background: TYPE_COLORS[mon.types[0]], color: TYPE_TEXT[mon.types[0]] }}
+      >
         {mon.dex}
       </span>
     )

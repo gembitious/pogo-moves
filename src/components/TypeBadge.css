@@ -1,13 +1,20 @@
-/* ---- type pill (icon + name) ------------------------------------------- */
+/* ---- type badge (icon + name) ------------------------------------------ */
+/* The one round, colored shape on the site. Its text color comes inline from
+   TYPE_TEXT (dark on light types, white on dark ones), so it needs no shadow. */
 .dex-type {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   height: 24px;
-  padding: 0 10px;
+  padding: 0 10px 0 6px;
   border-radius: 12px;
   color: var(--white);
-  font-size: 12px;
+  font-size: var(--fs-s);
   font-weight: 600;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  line-height: 1;
+  white-space: nowrap;
+}
+.dex-type img {
+  flex: none;
+  display: block;
 }

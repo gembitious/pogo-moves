@@ -1,6 +1,5 @@
 /** @jsxImportSource preact */
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { TYPE_COLORS, TYPE_TEXT } from '@/lib/types'
 import { fmt, localName, type Dictionary, type Locale } from '@/lib/i18n'
 import { bestStatLines, type MoveRef } from '@/lib/moveStats'
 import { moveRefById } from '@/lib/moves'
@@ -12,6 +11,7 @@ import { LeagueBar } from './LeagueBar'
 import { LoadError } from './LoadError'
 import { PokeCard } from './PokeCard'
 import { PokemonSearch, type MoveOption } from './PokemonSearch'
+import { TypeBadge } from './TypeBadge'
 import { TypeIcon } from './TypeIcon'
 import './MovePage.css'
 
@@ -77,17 +77,13 @@ export default function MovePage({ locale, dict }: Props) {
 
       {sel && lines ? (
         <div class="mv-detail">
-          <header class="mv-detail-head" style={{ borderColor: TYPE_COLORS[sel.move.type] }}>
-            <span class="mv-detail-ic" style={{ background: TYPE_COLORS[sel.move.type] }}>
-              <TypeIcon type={sel.move.type} size={22} dict={dict} />
-            </span>
+          <header class="mv-detail-head">
+            <TypeIcon class="mv-detail-ic" type={sel.move.type} size={40} dict={dict} />
             <div class="mv-detail-id">
               <h2 class="static-text">{name(sel.move)}</h2>
               <div class="mv-detail-tags">
-                <span class="mv-cat" style={{ background: TYPE_COLORS[sel.move.type], color: TYPE_TEXT[sel.move.type] }}>
-                  {dict.type[sel.move.type]}
-                </span>
-                <span class="mv-cat ghost">{sel.category === 'fast' ? dict.nav.fast : dict.nav.charged}</span>
+                <TypeBadge type={sel.move.type} dict={dict} iconSize={14} />
+                <span class="mv-cat">{sel.category === 'fast' ? dict.nav.fast : dict.nav.charged}</span>
               </div>
             </div>
           </header>
