@@ -12,16 +12,25 @@ const { locale } = Astro.props
 const dict = getDictionary(locale)
 const base = import.meta.env.BASE_URL
 const icon = (name: string) => `${base}images/types/${name}.png`
+// Neutral (×1) is drawn as a blank cell, so its legend entry is a blank swatch.
 const LEGEND = [
   ['super_effective', '1.6'],
   ['netural', '1'],
   ['resisted', '0.625'],
   ['doubly_resisted', '0.39'],
 ] as const
+// What the readout script needs to spell out a selection.
+const i18n = {
+  iconBase: `${base}images/types/`,
+  type: dict.type,
+  eff: dict.eff, // the four names, plus the summary titles (attacking / defending) and "none"
+}
 ---
 
-<div class="type-page">
-  <div class="type-readout">{dict.common.tapCell}</div>
+<div class="type-page" data-i18n={JSON.stringify(i18n)}>
+  <div class="type-readout" aria-live="polite">
+    <div class="ro-title">{dict.common.tapCell}</div>
+  </div>
   <div class="type-axis-top">{dict.common.defender}</div>
   <div class="type-grid">
     <div class="type-axis-left">{dict.common.attacker}</div>
@@ -31,8 +40,10 @@ const LEGEND = [
           <th class="corner"></th>
           {
             POKEMON_TYPES.map((d) => (
-              <th data-d={d}>
-                <img class="cell-icon" src={icon(d)} alt={dict.type[d]} title={dict.type[d]} />
+              <th scope="col" data-d={d}>
+                <button type="button" class="type-head" data-d={d} aria-pressed="false" tabindex="-1">
+                  <img class="cell-icon" src={icon(d)} alt={dict.type[d]} title={dict.type[d]} />
+                </button>
               </th>
             ))
           }
@@ -43,16 +54,20 @@ const LEGEND = [
           POKEMON_TYPES.map((a) => (
             <tr>
               <th scope="row" data-a={a}>
-                <span class="row-label" style={`background:${TYPE_COLORS[a]};color:${TYPE_TEXT[a]}`}>
-                  <img src={icon(a)} alt="" />
-                  <span class="rl-text">{dict.type[a]}</span>
-                </span>
+                <button type="button" class="type-head" data-a={a} aria-pressed="false" tabindex="-1">
+                  <span class="row-label" style={`--tc:${TYPE_COLORS[a]};--tt:${TYPE_TEXT[a]}`}>
+                    <img src={icon(a)} alt="" />
+                    <span class="rl-text">{dict.type[a]}</span>
+                  </span>
+                </button>
               </th>
               {POKEMON_TYPES.map((d) => {
                 const eff = TYPE_MATRIX[a][d]
+                const label = `${dict.type[a]} → ${dict.type[d]}: ${dict.eff[eff]}`
+                // ×1 cells stay blank: only the matchups that change damage draw an icon.
                 return (
-                  <td data-a={a} data-d={d} data-eff={eff} aria-label={`${dict.type[a]} → ${dict.type[d]}: ${dict.eff[eff]}`}>
-                    <img class="cell-icon" src={icon(`type_${eff}`)} alt="" title={`${dict.type[a]} → ${dict.type[d]}`} />
+                  <td data-a={a} data-d={d} data-eff={eff} aria-label={label} title={label}>
+                    {eff !== 'netural' && <img class="cell-icon" src={icon(`type_${eff}`)} alt="" />}
                   </td>
                 )
               })}
@@ -66,8 +81,12 @@ const LEGEND = [
     {
       LEGEND.map(([e, m]) => (
         <span class="type-legend-item">
-          <img src={icon(`type_${e}`)} alt="" width="20" height="20" />
-          {dict.eff[e]} <span class="type-legend-mult">×{m}</span>
+          {e === 'netural' ? (
+            <span class="type-legend-blank" aria-hidden="true" />
+          ) : (
+            <img src={icon(`type_${e}`)} alt="" width="16" height="16" />
+          )}
+          {e === 'netural' ? dict.eff.blank : dict.eff[e]} <span class="type-legend-mult">×{m}</span>
         </span>
       ))
     }
@@ -75,59 +94,172 @@ const LEGEND = [
 </div>
 
 <script>
-  // Cross-highlight the attack row + defend column for the focused/clicked cell, with a
-  // readout. Keyboard: arrow keys rove the grid (roving tabindex), Escape clears.
-  const table = document.querySelector<HTMLTableElement>('.matrix')
-  const readout = document.querySelector<HTMLElement>('.type-readout')
-  if (table && readout) {
-    const MULT: Record<string, string> = { super_effective: '1.6', netural: '1', resisted: '0.625', doubly_resisted: '0.39' }
-    const HINT = readout.textContent ?? ''
+  // Selection is an (attacker?, defender?) pair, shown as a cross-highlight plus a readout.
+  //  - a row head (attacking type) or column head (defending type) toggles that half;
+  //    with one half set the readout summarises the whole row / column, with both it
+  //    reads out their crossing cell. Heads are the touch target: a cell is ~17px on a
+  //    phone, a head spans its whole row height / column width and the readout says
+  //    what was hit, so a near miss is visible and fixed with one more tap.
+  //  - a cell (click or keyboard focus) sets both halves at once.
+  // Keyboard: one roving tab stop over heads + cells, arrow keys move, Enter/Space on a
+  // head toggles it, Escape clears.
+  type Eff = 'super_effective' | 'netural' | 'resisted' | 'doubly_resisted'
+  interface I18n {
+    iconBase: string
+    type: Record<string, string>
+    eff: Record<string, string>
+  }
+  const root = document.querySelector<HTMLElement>('.type-page')
+  const table = root?.querySelector<HTMLTableElement>('.matrix')
+  const readout = root?.querySelector<HTMLElement>('.type-readout')
+  if (root && table && readout) {
+    const T = JSON.parse(root.dataset.i18n ?? '{}') as I18n
+    const MULT: Record<Eff, string> = { super_effective: '1.6', netural: '1', resisted: '0.625', doubly_resisted: '0.39' }
+    const SHOWN: Eff[] = ['super_effective', 'resisted', 'doubly_resisted']
+    const HINT = readout.textContent?.trim() ?? ''
     const cells = Array.from(table.querySelectorAll<HTMLTableCellElement>('td[data-a]'))
-    const COLS = Math.round(Math.sqrt(cells.length)) || 1
-    cells.forEach((c, i) => (c.tabIndex = i === 0 ? 0 : -1))
-    const reset = () => table.querySelectorAll('.sel-a,.sel-d,.sel-cell').forEach((el) => el.classList.remove('sel-a', 'sel-d', 'sel-cell'))
+    const colHeads = Array.from(table.querySelectorAll<HTMLButtonElement>('thead .type-head'))
+    const rowHeads = Array.from(table.querySelectorAll<HTMLButtonElement>('tbody .type-head'))
+    const N = colHeads.length
+    // Roving grid, (N+1)×(N+1): row 0 = column heads, column 0 = row heads, corner empty.
+    const grid: (HTMLElement | null)[][] = [[null, ...colHeads]]
+    rowHeads.forEach((h, r) => grid.push([h, ...cells.slice(r * N, r * N + N)]))
+    const items = grid.flat().filter((el): el is HTMLElement => !!el)
+    const posOf = new Map<HTMLElement, [number, number]>()
+    grid.forEach((row, r) => row.forEach((el, c) => el && posOf.set(el, [r, c])))
+    const rove = (el: HTMLElement) => items.forEach((it) => (it.tabIndex = it === el ? 0 : -1))
+    rove(cells[0])
+
+    let selA: string | null = null
+    let selD: string | null = null
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+      const e = document.createElement(tag)
+      if (cls) e.className = cls
+      if (text) e.textContent = text
+      return e
+    }
+    const typeTag = (t: string) => {
+      const s = el('span', 'ro-type')
+      const img = el('img')
+      img.src = `${T.iconBase}${t}.png`
+      img.alt = T.type[t]
+      const name = el('span', 'ro-name', T.type[t])
+      name.setAttribute('aria-hidden', 'true') // the icon's alt already names it
+      s.append(img, name)
+      return s
+    }
+    const effTag = (e: Eff) => {
+      const s = el('span', 'ro-eff')
+      const name = el('span', 'ro-eff-name', T.eff[e])
+      // ×1 has no icon, as in the matrix; elsewhere the icon carries the name for
+      // assistive tech, since the visible name is hidden in the phone's summary lines.
+      if (e !== 'netural') {
+        const img = el('img')
+        img.src = `${T.iconBase}type_${e}.png`
+        img.alt = T.eff[e]
+        name.setAttribute('aria-hidden', 'true')
+        s.append(img)
+      }
+      s.append(name, ' ', el('span', 'ro-mult', `×${MULT[e]}`))
+      return s
+    }
+    const effOf = (a: string, d: string) => (table.querySelector(`td[data-a="${a}"][data-d="${d}"]`)?.getAttribute('data-eff') ?? 'netural') as Eff
+
+    // One line per non-neutral multiplier, listing the types on the other axis.
+    const summary = (fixed: string, isAttacker: boolean) => {
+      const lines = el('div', 'ro-lines')
+      for (const e of SHOWN) {
+        const others = cells
+          .filter((c) => c.getAttribute(isAttacker ? 'data-a' : 'data-d') === fixed && c.getAttribute('data-eff') === e)
+          .map((c) => c.getAttribute(isAttacker ? 'data-d' : 'data-a')!)
+        const line = el('div', 'ro-line')
+        const types = el('span', 'ro-types')
+        if (others.length) types.append(...others.map(typeTag))
+        else types.append(el('span', 'ro-none', T.eff.none))
+        line.append(effTag(e), types)
+        lines.append(line)
+      }
+      return lines
+    }
+
+    const renderReadout = () => {
+      readout.replaceChildren()
+      readout.classList.toggle('active', !!(selA || selD))
+      const title = el('div', 'ro-title')
+      if (selA && selD) {
+        title.append(typeTag(selA), ' → ', typeTag(selD))
+        const e = effOf(selA, selD)
+        const res = el('div', 'ro-result')
+        res.append(effTag(e))
+        readout.append(title, res)
+      } else if (selA || selD) {
+        const t = (selA ?? selD)!
+        title.textContent = (selA ? T.eff.attacking : T.eff.defending).replace('{t}', T.type[t])
+        readout.append(title, summary(t, !!selA))
+      } else {
+        title.textContent = HINT
+        readout.append(title)
+      }
+    }
+
+    const render = () => {
+      table.querySelectorAll('.sel-a,.sel-d,.sel-cell').forEach((e) => e.classList.remove('sel-a', 'sel-d', 'sel-cell'))
+      table.classList.toggle('has-sel', !!(selA || selD))
+      if (selA) table.querySelectorAll(`[data-a="${selA}"]`).forEach((e) => e.classList.add('sel-a'))
+      if (selD) table.querySelectorAll(`[data-d="${selD}"]`).forEach((e) => e.classList.add('sel-d'))
+      if (selA && selD) table.querySelector(`td[data-a="${selA}"][data-d="${selD}"]`)?.classList.add('sel-cell')
+      for (const h of rowHeads) h.setAttribute('aria-pressed', String(h.dataset.a === selA))
+      for (const h of colHeads) h.setAttribute('aria-pressed', String(h.dataset.d === selD))
+      renderReadout()
+    }
     const clearSel = () => {
-      table.classList.remove('has-sel')
-      reset()
-      readout.textContent = HINT
-      readout.classList.remove('active')
+      selA = selD = null
+      render()
     }
-    const select = (td: HTMLTableCellElement) => {
-      reset()
-      table.classList.add('has-sel')
-      const a = td.getAttribute('data-a')
-      const d = td.getAttribute('data-d')
-      table.querySelectorAll(`[data-a="${a}"]`).forEach((el) => el.classList.add('sel-a'))
-      table.querySelectorAll(`[data-d="${d}"]`).forEach((el) => el.classList.add('sel-d'))
-      td.classList.add('sel-cell')
-      const title = td.querySelector('img')?.getAttribute('title') ?? ''
-      readout.textContent = `${title}  ×${MULT[td.getAttribute('data-eff') ?? ''] ?? ''}`
-      readout.classList.add('active')
-    }
+
     table.addEventListener('focusin', (e) => {
-      const td = (e.target as Element).closest<HTMLTableCellElement>('td[data-a]')
-      if (td) select(td)
+      const target = e.target as HTMLElement
+      if (posOf.has(target)) rove(target)
+      const td = target.closest<HTMLTableCellElement>('td[data-a]')
+      if (!td) return
+      selA = td.getAttribute('data-a')
+      selD = td.getAttribute('data-d')
+      render()
     })
     table.addEventListener('click', (e) => {
-      const td = (e.target as Element).closest<HTMLTableCellElement>('td[data-a]')
-      if (td) td.focus()
+      const target = e.target as Element
+      const head = target.closest<HTMLButtonElement>('.type-head')
+      if (head) {
+        if (head.dataset.a) selA = selA === head.dataset.a ? null : head.dataset.a
+        if (head.dataset.d) selD = selD === head.dataset.d ? null : head.dataset.d
+        rove(head)
+        render()
+        return
+      }
+      const td = target.closest<HTMLTableCellElement>('td[data-a]')
+      if (!td) return
+      // An already-focused cell gets no focusin, so select it here too.
+      selA = td.getAttribute('data-a')
+      selD = td.getAttribute('data-d')
+      td.focus()
+      render()
     })
     table.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') return clearSel()
-      const cur = (e.target as Element).closest<HTMLTableCellElement>('td[data-a]')
-      const i = cur ? cells.indexOf(cur) : -1
-      if (i < 0) return
-      const delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' ? COLS : e.key === 'ArrowUp' ? -COLS : 0
-      if (!delta) return
-      const next = i + delta
-      if (next < 0 || next >= cells.length) return
+      const pos = posOf.get(e.target as HTMLElement)
+      if (!pos) return
+      const [dr, dc] =
+        e.key === 'ArrowRight' ? [0, 1] : e.key === 'ArrowLeft' ? [0, -1] : e.key === 'ArrowDown' ? [1, 0] : e.key === 'ArrowUp' ? [-1, 0] : [0, 0]
+      if (!dr && !dc) return
+      const next = grid[pos[0] + dr]?.[pos[1] + dc]
+      if (!next) return
       e.preventDefault()
-      cells[i].tabIndex = -1
-      cells[next].tabIndex = 0
-      cells[next].focus()
+      rove(next)
+      next.focus()
     })
     document.addEventListener('click', (e) => {
-      if (!(e.target as Element).closest('.matrix')) clearSel()
+      if (!(e.target as Element).closest('.matrix, .type-readout')) clearSel()
     })
   }
 </script>
