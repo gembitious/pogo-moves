@@ -1,18 +1,32 @@
 /* ---- pokemon compare (two mons side by side) --------------------------- */
+/* The two-column frame is .dex-cols (PokemonExplorer.css); this file draws what
+   goes in it, flat like the single view. */
+.cmp-sum,
+.cmp-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
 .cmp-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 .cmp-tag {
-  color: var(--tertiary);
-  font-size: 13px;
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-l);
   font-weight: 700;
 }
 .cmp-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
 }
 .cmp-head {
   display: flex;
@@ -24,45 +38,53 @@
 }
 .cmp-focus {
   padding: 2px;
-  border: none;
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
   background: transparent;
   cursor: pointer;
 }
 .cmp-focus:hover {
-  background: #ffffff12;
+  border-color: var(--ctl);
+}
+.cmp-focus:focus-visible {
+  outline: 2px solid var(--tertiary);
+  outline-offset: 2px;
 }
 .cmp-name {
-  font-weight: 700;
-  font-size: 15px;
   max-width: 100%;
+  font-size: var(--fs-l);
+  font-weight: 700;
 }
 .cmp-types {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
   justify-content: center;
+  gap: 4px;
 }
-.dex-score.win {
-  box-shadow: 0 0 0 2px var(--white);
+/* the higher pvpoke score of the two: brighter and heavier, not coloured */
+.cmp .dex-score {
+  color: var(--mute);
+}
+.cmp .dex-score.win {
+  color: var(--ink);
+  font-weight: 800;
 }
 
 .cmp-stats {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 10px 0;
 }
 .cmp-stat {
   display: grid;
-  grid-template-columns: 2.4em 1fr 3.4em 1fr 2.4em;
+  grid-template-columns: 2.6em 1fr 3.4em 1fr 2.6em;
   align-items: center;
   gap: 6px;
 }
 .cmp-v {
-  font-size: 13px;
+  color: var(--mute);
+  font-size: var(--fs-m);
   font-variant-numeric: tabular-nums;
-  color: var(--gray-1);
 }
 .cmp-v.l {
   text-align: right;
@@ -71,20 +93,18 @@
   text-align: left;
 }
 .cmp-v.win {
-  color: var(--primary);
+  color: var(--ink);
   font-weight: 700;
 }
 .cmp-k {
+  color: var(--mute);
+  font-size: var(--fs-s);
   text-align: center;
-  font-size: 11px;
-  color: #9fb2bb;
 }
 .cmp-bar {
   display: flex;
-  height: 8px;
-  border-radius: 4px;
-  background: #ffffff14;
-  overflow: hidden;
+  height: 6px;
+  background: var(--line);
 }
 .cmp-bar.l {
   justify-content: flex-end;
@@ -92,11 +112,13 @@
 .cmp-fill {
   height: 100%;
   background: var(--tertiary);
-  border-radius: 4px;
 }
 
-.cmp-moves {
-  margin-top: 4px;
+.cmp h4 {
+  margin: 0;
+  color: var(--tertiary);
+  font-size: var(--fs-m);
+  font-weight: 700;
 }
 .cmp-moves-col {
   display: flex;
@@ -104,10 +126,19 @@
   gap: 4px;
   min-width: 0;
 }
+.cmp .cmp-moves-name {
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: var(--fs-l);
+  font-weight: 700;
+}
 .cmp-moves-col h4 {
-  margin: 6px 0 2px;
-  font-size: 12px;
-  color: var(--tertiary);
+  margin: 0 0 4px;
+}
+.cmp-moves-col h4 ~ h4 {
+  margin-top: 12px;
 }
 .cmp-moves-col .mv-name {
   flex: 1;
@@ -117,72 +148,55 @@
 .cmp-bp {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .cmp-bp h4 {
-  margin: 4px 0 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--tertiary);
+  gap: 4px 8px;
 }
 .cmp-bp-note {
-  font-size: 10.5px;
+  color: var(--mute);
+  font-size: var(--fs-s);
   font-weight: 500;
-  color: var(--gray-1);
-  opacity: 0.7;
 }
 .cmp-bp-shadow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .cmp-bp-shadow-lbl {
-  font-size: 11.5px;
-  color: var(--gray-1);
+  color: var(--mute);
+  font-size: var(--fs-s);
 }
-.cmp-sh-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 110px;
-  padding: 2px 9px;
-  border: 1px solid #b07cc6;
-  border-radius: 12px;
-  background: transparent;
-  color: #cf9fdf;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-.cmp-sh-btn.on {
-  background: #6b3f86;
-  border-color: #6b3f86;
-  color: #f3e6fb;
+.cmp-bp-shadow .seg > button {
+  max-width: 140px;
 }
 .cmp-bp-sh {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
+  width: 16px;
+  height: 16px;
+  margin: 0 3px;
+  border-radius: var(--radius);
   background: #6b3f86;
   color: #f3e6fb;
-  font-size: 9px;
-  font-weight: 800;
+  font-size: var(--fs-s);
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: -2px;
 }
 
 .cmp-bp-row {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 12.5px;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-m);
 }
 .mv-type.sm {
   flex: none;
@@ -191,24 +205,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 .cmp-bp-lbl {
   flex: 1;
   min-width: 0;
-  color: var(--gray-1);
+  color: var(--ink);
+  font-size: var(--fs-s);
 }
 .cmp-bp-arrow {
-  color: var(--tertiary);
+  color: var(--mute);
 }
 .cmp-bp-dmg {
   flex: none;
   min-width: 24px;
-  text-align: right;
-  font-size: 15px;
+  color: var(--ink);
+  font-size: var(--fs-l);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: var(--white);
+  text-align: right;
 }
 .cmp-bp-dmg.se {
   color: #7ee0a0;
@@ -218,11 +233,12 @@
 }
 .cmp-bp-next {
   flex: none;
-  font-size: 11px;
-  color: var(--gray-1);
+  color: var(--mute);
+  font-size: var(--fs-s);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .cmp-bp-next small {
-  opacity: 0.6;
+  font-size: inherit;
+  opacity: 0.75;
 }

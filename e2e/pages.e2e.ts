@@ -20,7 +20,10 @@ test.describe('pokemon page', () => {
 
   test('IV checker ranks spreads and follows the league', async ({ page }) => {
     await page.goto('/ko/pokemon?p=swampert')
-    await page.locator('.dex-iv .dex-iv-toggle').click()
+    const toggle = page.getByRole('button', { name: /IV 랭크/ })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await expect(page.locator('.iv-table tbody tr').first()).toBeVisible()
     expect(await page.locator('.iv-table tbody tr').count()).toBeGreaterThanOrEqual(10)
     const gl = await page.locator('.iv-yours').innerText()
@@ -42,6 +45,37 @@ test.describe('pokemon page', () => {
     await expect(page.locator('.dex-name')).toContainText('대짱이')
     expect(param(page.url(), 'c')).toBeNull()
     expect(param(page.url(), 'p')).toBe('swampert')
+  })
+
+  // Two columns (summary | moves) on a wide screen, one column on a phone; the
+  // compare view uses the same frame.
+  for (const [what, url, left, right] of [
+    ['species card', '/ko/pokemon?p=swampert', '.dex-sum', '.dex-main'],
+    ['compare view', '/ko/pokemon?p=swampert&c=venusaur', '.cmp-sum', '.cmp-main'],
+  ] as const) {
+    test(`the ${what}: side by side on desktop, stacked on touch`, async ({ page, isMobile }) => {
+      await page.goto(url)
+      const a = (await page.locator(left).boundingBox())!
+      const b = (await page.locator(right).boundingBox())!
+      if (isMobile) {
+        expect(Math.abs(b.x - a.x)).toBeLessThan(1) // same column
+        expect(b.y).toBeGreaterThanOrEqual(a.y + a.height - 1) // below, no overlap
+      } else {
+        expect(b.x).not.toBe(a.x)
+        expect(b.x).toBeGreaterThanOrEqual(a.x + a.width - 1) // beside, no overlap
+        expect(Math.abs(b.y - a.y)).toBeLessThan(1) // tops level
+      }
+      expect(await page.locator('.main').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
+    })
+  }
+
+  test('evolution precedes the IV rank beside the moves; one column keeps the old order', async ({ page, isMobile }) => {
+    await page.goto('/ko/pokemon?p=swampert')
+    const parts = page.locator('.dex-sum > .dex-evo, .dex-sum > .dex-iv')
+    await expect(parts).toHaveCount(2)
+    await expect
+      .poll(() => parts.evaluateAll((els) => els.map((e) => e.className)))
+      .toEqual(isMobile ? ['dex-iv', 'dex-evo'] : ['dex-evo', 'dex-iv'])
   })
 
   test('a move row deep-links to its chart panel', async ({ page }) => {
