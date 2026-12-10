@@ -165,6 +165,127 @@ test.describe('type chart', () => {
     await page.locator('td[data-a="water"][data-d="fire"]').click()
     await expect(page.locator('.type-readout')).toContainText('×1.6')
   })
+
+  test('neutral (×1) cells are blank; only the other three draw an icon', async ({ page }) => {
+    await page.goto('/ko/type')
+    const neutral = page.locator('.matrix td[data-eff="netural"]')
+    expect(await neutral.count()).toBeGreaterThan(200)
+    await expect(neutral.locator('img')).toHaveCount(0)
+    const marked = await page.locator('.matrix td:not([data-eff="netural"])').count()
+    await expect(page.locator('.matrix td:not([data-eff="netural"]) img')).toHaveCount(marked)
+    // the cell still has its name for assistive tech
+    await expect(page.locator('td[data-a="normal"][data-d="fire"]')).toHaveAttribute(
+      'aria-label',
+      '노말 → 불꽃: 보통',
+    )
+    await expect(page.locator('.type-legend')).toContainText('빈칸 = 보통 ×1')
+    await page.goto('/en/type')
+    await expect(page.locator('.type-legend')).toContainText('Blank = Neutral ×1')
+  })
+
+  // The phone's own width (touch project) and the narrowest supported phone; on the
+  // desktop project the first pass checks the wide layout doesn't overflow either.
+  test('on a phone all 18 columns fit the screen, with no sideways scroll', async ({ page }) => {
+    for (const width of [page.viewportSize()!.width, 360]) {
+      await page.setViewportSize({ width, height: 740 })
+      await page.goto('/ko/type')
+      const main = page.locator('.main')
+      const { scrollWidth, clientWidth } = await main.evaluate((m) => ({
+        scrollWidth: m.scrollWidth,
+        clientWidth: m.clientWidth,
+      }))
+      expect(scrollWidth).toBeLessThanOrEqual(clientWidth)
+      const heads = await page
+        .locator('.matrix thead th[data-d]')
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))
+      expect(heads).toHaveLength(18)
+      for (const b of heads) {
+        expect(b.left).toBeGreaterThanOrEqual(0)
+        expect(b.right).toBeLessThanOrEqual(width + 0.5)
+      }
+      // the last column's cells are on screen too
+      const last = (await page.locator('td[data-a="fairy"][data-d="fairy"]').boundingBox())!
+      expect(last.x + last.width).toBeLessThanOrEqual(width + 0.5)
+      // the readout sits above the matrix
+      const ro = (await page.locator('.type-readout').boundingBox())!
+      const table = (await page.locator('.matrix').boundingBox())!
+      expect(ro.y + ro.height).toBeLessThanOrEqual(table.y)
+    }
+  })
+
+  test('a row head sums up the attacker, a column head the defender, both read out their cell', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/ko/type')
+    const readout = page.locator('.type-readout')
+    const press = (sel: string) => (isMobile ? page.locator(sel).tap() : page.locator(sel).click())
+    const fire = 'tbody .type-head[data-a="fire"]'
+    const grass = 'thead .type-head[data-d="grass"]'
+    const before = (await readout.boundingBox())!
+
+    await press(fire)
+    await expect(page.locator(fire)).toHaveAttribute('aria-pressed', 'true')
+    await expect(readout).toContainText('불꽃 타입으로 공격할 때')
+    // fire hits grass, ice, bug and steel for ×1.6
+    const superLine = readout.locator('.ro-line').first()
+    await expect(superLine.locator('.ro-types img')).toHaveCount(4)
+    await expect(superLine.locator('.ro-types img').first()).toHaveAttribute('alt', '풀')
+    await expect(page.locator('.matrix td.sel-a')).toHaveCount(18)
+
+    await press(grass)
+    await expect(readout).toContainText('불꽃')
+    await expect(readout).toContainText('풀')
+    await expect(readout).toContainText('효과적 ×1.6')
+    await expect(page.locator('td.sel-cell')).toHaveCount(1)
+    await expect(page.locator('td.sel-cell')).toHaveAttribute('data-a', 'fire')
+
+    // releasing the attacker leaves the defender's column summary
+    await press(fire)
+    await expect(page.locator(fire)).toHaveAttribute('aria-pressed', 'false')
+    await expect(readout).toContainText('풀 타입을 공격할 때')
+    await expect(page.locator('.matrix td.sel-d')).toHaveCount(18)
+
+    // the readout keeps its height, so the matrix under it doesn't jump
+    const after = (await readout.boundingBox())!
+    expect(after.height).toBeCloseTo(before.height, 0)
+
+    // tapping outside the matrix clears the selection
+    await page.locator('.type-legend').click()
+    await expect(readout).toContainText('타입이나 칸을 누르면')
+    await expect(page.locator('.matrix.has-sel')).toHaveCount(0)
+  })
+
+  test('keyboard: arrows rove cells and heads, Enter picks a head, Escape clears', async ({
+    page,
+  }) => {
+    await page.goto('/en/type')
+    const readout = page.locator('.type-readout')
+    await page.locator('td[data-a="normal"][data-d="normal"]').focus()
+    await expect(readout).toContainText('Normal → Normal')
+    await page.keyboard.press('ArrowRight')
+    await expect(page.locator('td[data-a="normal"][data-d="fire"]')).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('ArrowLeft')
+    await expect(page.locator('tbody .type-head[data-a="normal"]')).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.locator('tbody .type-head[data-a="fire"]')).toBeFocused()
+    // the defender picked by the last focused cell stays: fire → normal
+    await page.keyboard.press('Enter')
+    await expect(page.locator('tbody .type-head[data-a="fire"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(readout).toContainText('Fire → Normal')
+    await expect(readout).toContainText('Neutral ×1')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.matrix.has-sel')).toHaveCount(0)
+    await expect(readout).toContainText('Tap a type or a cell')
+    await page.keyboard.press('Enter')
+    await expect(readout).toContainText('Fire attacking')
+    // one tab stop for the whole grid
+    await expect(page.locator('.matrix [tabindex="0"]')).toHaveCount(1)
+  })
 })
 
 test.describe('navigation', () => {

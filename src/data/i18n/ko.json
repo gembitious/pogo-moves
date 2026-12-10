@@ -38,7 +38,7 @@
     "chart": "차트",
     "name": "이름",
     "type": "타입",
-    "tapCell": "셀을 클릭하면 상성이 표시됩니다",
+    "tapCell": "타입이나 칸을 누르면 상성이 표시됩니다",
     "compare": "비교"
   },
   "explorer": {
@@ -87,7 +87,11 @@
     "super_effective": "효과적",
     "netural": "보통",
     "resisted": "반감",
-    "doubly_resisted": "2중반감"
+    "doubly_resisted": "2중반감",
+    "blank": "빈칸 = 보통",
+    "attacking": "{t} 타입으로 공격할 때",
+    "defending": "{t} 타입을 공격할 때",
+    "none": "없음"
   },
   "search": {
     "placeholder": "포켓몬 검색…",
