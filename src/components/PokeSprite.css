@@ -1,10 +1,12 @@
-/* ---- sprite, or a type-coloured dex-number placeholder ----------------- */
+/* ---- sprite, or a type-colored dex-number placeholder ----------------- */
+/* The sprite sits on the page as is (no tile behind it); only the placeholder
+   is a filled square, in the species' first type color. */
 .poke-img,
 .poke-ph {
+  flex: none;
   width: 56px;
   height: 56px;
-  border-radius: 10px;
-  background: #ffffff0f;
+  border-radius: var(--radius);
 }
 .poke-img {
   object-fit: contain;
@@ -13,8 +15,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--white);
-  font-size: 13px;
+  overflow: hidden;
+  font-size: var(--fs-s);
   font-weight: 700;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  font-variant-numeric: tabular-nums;
 }

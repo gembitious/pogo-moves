@@ -93,6 +93,39 @@ test.describe('move charts', () => {
     await expect(rows).toHaveCount(all)
   })
 
+  test('the list view shows every column without sideways scrolling', async ({ page }) => {
+    await page.goto('/ko')
+    await page.getByRole('group', { name: '보기' }).getByRole('button', { name: '리스트' }).click()
+    const list = page.locator('.move-list')
+    await expect(list.locator('thead')).toContainText('DPE')
+    const { scroll, client } = await list.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }))
+    expect(scroll).toBeLessThanOrEqual(client)
+  })
+
+  test('the move panel is a bottom sheet over the tab bar on phones, a dialog box on desktop', async ({ page, isMobile }) => {
+    await page.goto('/ko?m=earthquake')
+    const panel = page.getByRole('dialog')
+    await expect(panel).toBeVisible()
+    const sheet = (await panel.boundingBox())!
+    const viewport = page.viewportSize()!
+    const bottom = Math.round(sheet.y + sheet.height)
+    if (isMobile) {
+      // flush with the bottom edge and as wide as the screen, i.e. covering the tab bar
+      expect(bottom).toBe(viewport.height)
+      expect(Math.round(sheet.width)).toBe(viewport.width)
+    } else {
+      expect(bottom).toBeLessThan(viewport.height)
+      expect(sheet.width).toBeLessThan(viewport.width / 2)
+    }
+    // the nav sits under the scrim either way, so it can't be clicked through the panel
+    const box = (await page.locator('.nav-link').first().boundingBox())!
+    const covered = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.closest('.panel-backdrop') != null,
+      [box.x + box.width / 2, box.y + box.height / 2],
+    )
+    expect(covered).toBe(true)
+  })
+
   test('?m= restores the open move panel; closing it clears the param', async ({ page }) => {
     await page.goto('/ko?m=acid_spray')
     const panel = page.getByRole('dialog')

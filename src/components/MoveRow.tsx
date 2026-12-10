@@ -2,7 +2,6 @@
 import { localName, type Dictionary, type Locale } from '@/lib/i18n'
 import { statSummary, type MoveRef } from '@/lib/moveStats'
 import { chartHref } from '@/lib/routes'
-import { TYPE_COLORS } from '@/lib/types'
 import { TypeIcon } from './TypeIcon'
 import './MoveRow.css'
 
@@ -16,11 +15,11 @@ type Props = MoveRef & {
 
 // One move of a Pokémon's moveset, linking to the move on its chart.
 export function MoveRow(props: Props) {
-  const { move, category, locale, dict, recommended, stats, iconSize = 15 } = props
+  const { move, category, locale, dict, recommended, stats, iconSize = 18 } = props
   const summary = stats ? statSummary(props, dict) : null
   return (
-    <a class="mv-row" href={chartHref(locale, move.id, category)} style={{ borderColor: TYPE_COLORS[move.type] }}>
-      <span class="mv-type" style={{ background: TYPE_COLORS[move.type] }}>
+    <a class="mv-row" href={chartHref(locale, move.id, category)}>
+      <span class="mv-type">
         <TypeIcon type={move.type} size={iconSize} dict={dict} />
       </span>
       <span class="mv-name">{localName(locale, move)}</span>

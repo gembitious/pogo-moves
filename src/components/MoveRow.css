@@ -1,30 +1,33 @@
 /* ---- one move as a row: type icon, name, stat readout ------------------- */
+/* A flat link row: rows are told apart by the hairline under each, not by a
+   tile; the type icon carries the type color. */
 .mv-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 6px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  border-left: 3px solid;
-  background: var(--surface);
-  color: inherit;
-  transition: background 0.1s ease;
+  min-height: var(--ctl-h);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
 }
-.mv-row:hover {
-  background: #0c3a4b;
+.mv-row:hover .mv-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mv-row:focus-visible {
+  outline: 2px solid var(--tertiary);
+  outline-offset: 2px;
 }
 .mv-type {
   flex: none;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+}
+.mv-type img {
+  display: block;
 }
 .mv-name {
-  font-size: 13px;
+  min-width: 0;
+  font-size: var(--fs-m);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -33,14 +36,16 @@
 .mv-stats {
   margin-left: auto;
   padding-left: 8px;
-  color: var(--gray-1);
-  font-size: 11px;
+  color: var(--mute);
+  font-size: var(--fs-s);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 /* ★ recommended (pvpoke moveset) */
 .mv-rec {
+  flex: none;
   color: var(--primary);
-  font-size: 12px;
+  font-size: var(--fs-m);
+  line-height: 1;
 }

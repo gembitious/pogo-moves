@@ -153,9 +153,13 @@
     "empty": "Add Pokémon to see your team's weaknesses and coverage",
     "defense": "Team weaknesses",
     "offense": "Offensive coverage",
-    "stab": "STAB",
+    "stab": "by STAB",
     "weak": "Weak",
-    "shared": "Shared",
-    "covered": "{n}/18 covered"
+    "shared": "Shared weaknesses",
+    "sharedTitle": "{n} members weak to {type}",
+    "missed": "Can't hit super-effectively",
+    "missedNone": "Your team hits every type super-effectively",
+    "hit": "Covered",
+    "hitNone": "No type is hit super-effectively"
   }
 }
