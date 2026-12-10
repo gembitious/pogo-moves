@@ -254,6 +254,27 @@ tr.shared .cov-tname {
   font-weight: 700;
 }
 
+/* narrow phones: six members must fit, sum column included */
+@media (max-width: 640px) {
+  .cov-cell > span {
+    min-width: 0;
+  }
+  table.cov .cov-cell {
+    padding: 3px 1px;
+  }
+  table.cov .cov-sum {
+    min-width: 28px;
+    padding-left: 4px;
+  }
+  table.cov .cov-type {
+    padding-right: 4px;
+  }
+  table.cov .cov-mon {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
 /* ---- offense: what the team can't hit first, then what it covers ------- */
 .team-off h4 {
   margin: 0 0 10px;

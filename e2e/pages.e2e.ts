@@ -172,6 +172,19 @@ test.describe('team page', () => {
     await expect(page.locator('.team-miss .dex-type')).toHaveText(['노말', '불꽃', '전기', '독', '비행', '에스퍼', '고스트', '드래곤', '악', '강철'])
   })
 
+  test('a six-member team fits a phone width, sum column included', async ({ page }) => {
+    for (const [width, height] of [[360, 740], [320, 640]]) {
+      await page.setViewportSize({ width, height })
+      await page.goto('/ko/team?t=swampert,venusaur,skarmory,azumarill,medicham,registeel')
+      await expect(page.locator('.team-chip')).toHaveCount(6)
+      const wrap = page.locator('.team-grid-wrap')
+      const [scroll, client] = await wrap.evaluate((e) => [e.scrollWidth, e.clientWidth])
+      expect(scroll).toBeLessThanOrEqual(client)
+      const sum = (await page.locator('thead .cov-sum').boundingBox())!
+      expect(sum.x + sum.width).toBeLessThanOrEqual(width)
+    }
+  })
+
   test('offense names the types the team cannot hit apart from the ones it covers', async ({ page }) => {
     await page.goto('/ko/team?t=swampert,venusaur,skarmory,azumarill')
     const miss = page.locator('.team-miss')
@@ -404,5 +417,20 @@ test.describe('navigation', () => {
     await en.getByRole('link', { name: '한국어' }).click()
     await expect(page).toHaveURL(/\/ko\/fast\/?$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
+  })
+
+  test('the language switch carries the selection (?p= ?t=) over', async ({ page }) => {
+    await page.goto('/ko/team?t=swampert,venusaur')
+    await expect(page.locator('.team-chip')).toHaveCount(2)
+    await page.getByRole('group', { name: '언어' }).getByRole('link', { name: 'English' }).click()
+    await expect(page).toHaveURL(/\/en\/team\/?\?/)
+    expect(new URL(page.url()).searchParams.get('t')).toBe('swampert,venusaur')
+    await expect(page.locator('.team-chip')).toHaveCount(2)
+
+    await page.goto('/ko/pokemon?p=swampert')
+    await page.getByRole('group', { name: '언어' }).getByRole('link', { name: 'English' }).click()
+    await expect(page).toHaveURL(/\/en\/pokemon\/?\?/)
+    expect(new URL(page.url()).searchParams.get('p')).toBe('swampert')
+    await expect(page.getByText('Swampert').first()).toBeVisible()
   })
 })

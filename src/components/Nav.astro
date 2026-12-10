@@ -39,3 +39,14 @@ const LANG_NAME = { ko: '한국어', en: 'English' } as const
     }
   </div>
 </header>
+
+<script>
+  // Carry the current selection (?p= ?m= ?t=) over to the other language. The
+  // islands rewrite the query as you pick things, so read it at the last moment.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.lang-link')) {
+    const sync = () => (link.search = location.search)
+    link.addEventListener('pointerdown', sync)
+    link.addEventListener('focus', sync)
+    link.addEventListener('click', sync)
+  }
+</script>

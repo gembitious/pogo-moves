@@ -95,6 +95,13 @@ body {
   }
 }
 
+/* a phone held sideways: height is the scarce thing, so controls go back to 36px */
+@media (pointer: coarse) and (max-height: 480px) {
+  :root {
+    --ctl-h: 36px;
+  }
+}
+
 a {
   color: inherit;
   text-decoration: none;
