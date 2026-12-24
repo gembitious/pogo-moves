@@ -23,8 +23,8 @@
     "guard-data": "node scripts/guard-data.ts"
   },
   "dependencies": {
-    "@astrojs/preact": "^5.1.4",
-    "astro": "^6.4.2",
+    "@astrojs/preact": "^6.1.7",
+    "astro": "^7.5.3",
     "preact": "^10.29.2"
   },
   "devDependencies": {
@@ -33,5 +33,10 @@
     "@types/node": "^25.9.1",
     "typescript": "^6.0.3",
     "vitest": "^4.1.8"
+  },
+  "overrides": {
+    "css-select": "^7",
+    "css-what": "^8.1.0",
+    "domutils": "^4.0.3"
   }
 }
